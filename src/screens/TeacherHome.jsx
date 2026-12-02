@@ -38,12 +38,14 @@ export default function TeacherHome() {
      whole. The status dot, its label and the doodle behind them have been
      inheriting plain ink since the first version, on the one banner whose
      entire job is to show the status as a colour. */
-  const [bannerClass, bannerInk] =
+  /* The tint and the ink are now the state block's own, set by its class in
+     CSS, so nothing here has to name a colour. */
+  const bannerClass =
     t.capacity === 'open'
-      ? ['intent--green', 'var(--green-ink)']
+      ? 'intent--green'
       : t.capacity === 'limited'
-        ? ['intent--orange', 'var(--orange-ink)']
-        : ['intent--off', 'var(--ink-3)']
+        ? 'intent--orange'
+        : 'intent--off'
   const isOn = t.capacity === 'open' || t.capacity === 'limited'
 
   return (
@@ -57,11 +59,13 @@ export default function TeacherHome() {
 
       {/* ---- Intent banner: the product's centre of gravity ---- */}
       <div className={`intent ${bannerClass}`} style={{ marginTop: 18 }}>
-        <span style={{ color: bannerInk }}>
-          <BannerDoodle name="book" />
-        </span>
+        {isOn && (
+          <span className="intent__num" aria-hidden="true">
+            {t.seatsLeft}
+          </span>
+        )}
         <div style={{ position: 'relative' }}>
-          <span className="intent__label" style={{ color: bannerInk }}>
+          <span className="intent__label">
             <span className={`dot${t.capacity === 'open' ? ' dot--pulse' : ''}`} />
             Your status
           </span>

@@ -168,9 +168,11 @@
 }
 
 /* ---------------- Buttons ---------------- */
+/* Indigo, not ink. In this system indigo means "the one thing this screen
+   is for", so the primary action wears it and nothing else does. */
 .btn {
-  --btn-bg: var(--ink);
-  --btn-fg: var(--on-ink);
+  --btn-bg: var(--indigo);
+  --btn-fg: var(--on-indigo);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -519,9 +521,11 @@
 }
 
 /* ---------------- Blocks (cards, without the card look) ---------------- */
+/* A card is the quiet layer: one grey fill, no border, no shadow. Anything
+   that needs to stand out gets a state colour instead of a heavier box. */
 .card {
   position: relative;
-  background: var(--surface);
+  background: var(--sunk);
   border-radius: var(--r-xl);
   padding: var(--s-5);
   transition: transform var(--dur-2) var(--ease), background var(--dur-2);
@@ -601,12 +605,16 @@ a.card:active {
 }
 
 /* Requirement block: indigo is the family side */
+/* A requirement is a record, not a state, so it takes the quiet layer. It
+   used to be a lavender tile, which put a second saturated block on a screen
+   whose whole point is that only one thing is coloured. */
 .rcard {
-  background: var(--indigo-t);
+  background: var(--sunk);
   border-radius: var(--r-xl);
   padding: var(--s-5);
   display: block;
 }
+/* The exception: a requirement that needs attention today earns the tint. */
 .rcard--hot {
   background: var(--orange-t);
 }
@@ -617,12 +625,13 @@ a.card:active {
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
+/* The family's own words, lifted off the card they sit on. */
 .rcard__need {
   font-size: var(--t-sm);
-  color: var(--on-tint-ink);
+  color: var(--ink-2);
   line-height: 1.5;
   margin-top: var(--s-3);
-  background: var(--on-tint);
+  background: var(--surface);
   padding: var(--s-3) var(--s-4);
   border-radius: var(--r-md);
 }
@@ -673,17 +682,25 @@ a.card:active {
   overflow: hidden;
   color: var(--ink);
 }
+/* Full strength, not a tint. This block is the whole product in one
+   statement, so it takes the saturation and everything else goes quiet.
+   Each state names the ink that reads on it: a mid green takes dark text,
+   a deep indigo takes white, and no single token can be both. */
 .intent--green {
-  background: var(--green-t);
+  background: var(--green);
+  color: var(--on-green);
 }
 .intent--indigo {
-  background: var(--indigo-t);
+  background: var(--indigo);
+  color: var(--on-indigo);
 }
 .intent--orange {
-  background: var(--orange-t);
+  background: var(--orange);
+  color: var(--on-orange);
 }
 .intent--off {
   background: var(--sunk);
+  color: var(--ink);
 }
 .intent__label {
   display: inline-flex;
@@ -704,9 +721,11 @@ a.card:active {
 }
 .intent__sub {
   font-size: var(--t-sm);
-  color: var(--ink-2);
+  color: inherit;
+  /* 0.78 put this at 4.36:1 on the green block, just under the line. */
+  opacity: 0.88;
   margin-top: var(--s-2);
-  font-weight: 600;
+  font-weight: 500;
 }
 .intent__foot {
   display: flex;
@@ -718,20 +737,32 @@ a.card:active {
 .intent__foot > .sm {
   min-width: 0;
   line-height: 1.35;
-  color: var(--ink-2);
+  color: inherit;
+  opacity: 0.88;
 }
+/* The one control that sits on a saturated block. It borrows the block's
+   own ink rather than the page's, so it reads on green and on indigo. */
 .intent__foot .btn {
   flex: none;
+  --btn-bg: var(--on-tint-hi);
+  --btn-fg: var(--on-tint-hi-ink);
 }
 /* Banyan motif: branching, never a literal tree */
-.intent__motif {
+/* The figure that matters on this screen, set huge and faint behind the
+   statement: seats left for a teacher, teachers nearby for a family. It
+   replaced a decorative doodle, which said nothing. */
+.intent__num {
   position: absolute;
-  right: -30px;
-  top: -38px;
-  width: 176px;
-  height: 176px;
-  opacity: 0.2;
+  right: 10px;
+  bottom: -26px;
+  font-size: 118px;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.17;
   pointer-events: none;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------------- Switch ---------------- */
@@ -971,7 +1002,7 @@ a.card:active {
   gap: 2px;
   padding: 6px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--nav-bg);
   box-shadow: var(--e-3);
 }
 /* The lit marker wraps the whole tab, name included, so the thing being
@@ -985,7 +1016,7 @@ a.card:active {
   bottom: 6px;
   left: 0;
   border-radius: var(--r-pill);
-  background: var(--hilite);
+  background: var(--nav-on-bg);
   pointer-events: none;
   /* Transform only. The bar is five equal columns, so the marker's width is
      the same on every tab and the width transition never had anything to
@@ -1001,14 +1032,14 @@ a.card:active {
   gap: 3px;
   padding: 7px 0 8px;
   border-radius: var(--r-pill);
-  color: var(--ink-3);
+  color: var(--nav-ink);
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
   transition: color var(--dur-1), background var(--dur-1);
 }
 .tab[aria-current='page'] {
-  color: var(--ink);
+  color: var(--nav-on-ink);
 }
 .tab__icon {
   position: relative;

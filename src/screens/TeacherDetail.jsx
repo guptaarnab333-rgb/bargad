@@ -86,21 +86,21 @@ export default function TeacherDetail() {
         {/* ---- Fee, stated openly ---- */}
         <div
           className="card card--sunk"
-          style={{ background: 'var(--orange-t)', marginTop: 18 }}
+          style={{ marginTop: 18 }}
         >
           <div className="u-spread">
             <div>
-              <p className="eyebrow" style={{ color: 'var(--orange-ink)' }}>
+              <p className="eyebrow">
                 Monthly fee
               </p>
               <p
                 className="h1"
-                style={{ fontSize: '1.9rem', marginTop: 4, color: 'var(--orange-ink)' }}
+                style={{ fontSize: '1.9rem', marginTop: 4 }}
               >
                 {inr(t.fee)}
               </p>
             </div>
-            <p className="sm" style={{ maxWidth: '16ch', textAlign: 'right', color: 'var(--orange-ink)' }}>
+            <p className="sm" style={{ maxWidth: '16ch', textAlign: 'right' }}>
               Set by {t.name.split(' ')[0]}. Discuss it in chat.
             </p>
           </div>

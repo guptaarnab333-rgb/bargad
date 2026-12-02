@@ -1,91 +1,108 @@
 /* ============================================================
-   BARGAD · Design tokens
-   Flat colour blocks on a warm ground. Separation comes from
-   fill contrast and spacing, never from a border.
-   Four brand colours, each owning one product state.
+   BARGAD · Signal
+   ------------------------------------------------------------
+   Your state is the screen.
+
+   Everything in this product comes down to one declaration: a teacher is
+   open to teach, or a family is looking for a teacher. So that declaration
+   gets the only saturated colour on the screen, at full strength, as a block
+   you cannot miss. Everything else goes quiet and grey around it.
+
+   Three consequences run through the whole system:
+
+   1. A brand colour is a STATE, never decoration. Green means open. Indigo
+      means looking, and carries the one action a screen is for. Orange means
+      something needs attention. Blush means closed or declined. Nothing is
+      coloured because it would look nice coloured.
+
+   2. The quiet layer is one grey. Cards are --sunk with no border and no
+      shadow; separation comes from the fill, never from a line. A card that
+      needs to stand out gets a state colour instead of a heavier box.
+
+   3. One typeface. Product UI has more type roles than a brand surface, and
+      three competing families turn that into noise. Instrument Sans carries
+      headings, numbers, labels and body, with weight doing the work.
    ============================================================ */
 
 :root {
-  /* ---------- Ground: a whiteboard ----------
-     The doodle pack this product draws from is published twice, once as marker
-     on white and once as chalk on black. So the two themes are the two boards,
-     and the illustrations are at home in both without being redrawn. */
-  --bg: #f4f6f7;
+  /* ---------- Ground ---------- */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --sunk: #e8ebee;
+  /* The quiet layer. Every card, every field, every chip that is not a state. */
+  --sunk: #f1f3f7;
 
-  /* What sits ON an ink block. Ink is near-black in light and near-white in
-     dark, so anything printed on it has to flip with it. */
+  /* What sits ON an ink block. */
   --on-ink: #ffffff;
-  /* What sits ON a brand block. White on a marker colour, board-dark on a
-     chalk one, because chalk colours are pastels and white vanishes on them. */
+  /* Kept for the few places that print on a deep brand fill. */
   --on-brand: #ffffff;
-  /* The lit circle behind the tab you are on. */
-  --hilite: #e8ebee;
+  /* The lit pill behind the tab you are on. */
+  --hilite: #ffffff;
 
-  /* ---------- Raised on a tinted card ----------
-     A tint is already a colour, so a panel sitting on one cannot be another
-     colour: it is the same board, lifted. Light lifts with white. Dark lifts
-     with chalk dust, because a solid white block is the one thing a
-     blackboard never does, and painting one there is what made the fit chips
-     the brightest object on a dark screen.
+  /* The bar is dark in both themes, because it is the one piece of chrome
+     that is always there and it should read as the app's own frame rather
+     than as another card. */
+  --nav-bg: #0d0f14;
+  --nav-ink: #8d93a6;
+  --nav-on-bg: #ffffff;
+  --nav-on-ink: #0d0f14;
+  /* Signal has no texture. The board had tooth; this is paper under glass. */
+  --board-grain: none;
+  /* The ground behind the phone on a wide screen, and the dimming behind a sheet. */
+  --frame: #dcdee6;
+  --scrim: rgba(10, 12, 18, 0.5);
 
-     Each lift carries its own ink, so a theme can never flip the text and
-     leave the surface behind. That is exactly how the old hardcoded
-     rgba(255,255,255,.72) went invisible: the white stayed, the ink turned to
-     chalk, and the two met at 1.05:1. */
-  --on-tint: rgba(255, 255, 255, 0.72);
+  /* ---------- Raised on a state block ----------
+     A state block is already a colour, so a panel on one is the same block
+     lifted, never a second colour. */
+  --on-tint: #ffffff;
   --on-tint-ink: var(--ink-2);
-  /* The emphasised one, for the reasons a card matched. It used to be solid
-     --ink, which made the requirement card's fit chips black pills while the
-     teacher card's were light grey. Same information, same job, two weights.
-     Both are a lift off the card now, this one just further. */
-  --on-tint-hi: rgba(255, 255, 255, 0.95);
-  --on-tint-hi-ink: var(--ink-2);
-  /* Chalk dust and marker tooth. A board is never perfectly flat. */
-  --board-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23g)' opacity='0.035'/></svg>");
-  /* The ground behind the phone on a wide screen, and the dimming behind a
-     sheet. Both belong to the theme, not to a component. */
-  --frame: #dbdee4;
-  --scrim: rgba(33, 35, 40, 0.46);
+  --on-tint-hi: rgba(255, 255, 255, 0.82);
+  --on-tint-hi-ink: var(--ink);
 
-  /* ---------- Ink ramp (all verified ≥4.5:1 on --bg) ---------- */
-  --ink: #212328; /* 14.2:1 on --bg */
-  --ink-2: #4b4f57; /* 7.4:1, secondary body */
-  --ink-3: #5b606a; /* 5.7:1 on --bg, 4.7:1 on the indigo tint, the tightest case */
-  --ink-4: #8b909b; /* decoration only: switch track, grab handle, empty art */
+  /* ---------- Ink ramp (all verified on --bg and on --sunk) ---------- */
+  --ink: #0d0f14; /* 19.1:1 on white */
+  --ink-2: #3d4150; /* 9.5:1, secondary body */
+  --ink-3: #5b6070; /* 6.1:1 on white, 5.6:1 on --sunk */
+  --ink-4: #8d93a6; /* decoration only: dots, tracks, empty art */
 
-  /* ---------- Brand ---------- */
-  --green: #0dab76; /* fills, tints, dots: never behind white text */
-  --green-deep: #07754d; /* white text on green needs this: 5.7:1, matching indigo */
-  --indigo: #5248f8;
-  --orange: #ffac3e;
-  --blush: #fdd5ce;
+  /* ---------- The four states ----------
+     Saturated, because a state is meant to be seen from across a room. Each
+     carries its own text colour, because a mid green takes dark text and a
+     deep indigo takes white, and one --on-brand token cannot be both. */
+  --green: #00c06a; /* open to teach */
+  --on-green: #04281a;
+  --green-deep: #00804a; /* when white text has to sit on green */
+  --indigo: #4b3bff; /* looking for a teacher, and the primary action */
+  --on-indigo: #ffffff;
+  --orange: #ff9500; /* needs attention */
+  --on-orange: #2b1600;
+  --blush: #ffd3da; /* closed, declined, paused */
+  --on-blush: #4a1420;
 
-  /* Text-safe variants for type placed on each colour's own tint */
-  --green-ink: #05603f;
-  --orange-ink: #8a5200;
-  --indigo-ink: #3a30cf;
-  --blush-ink: #9c3f2c;
+  /* Text-safe variants for type placed on each state's own soft tint */
+  --green-ink: #00603a;
+  --orange-ink: #7a4400;
+  --indigo-ink: #3a2ae0;
+  --blush-ink: #8e2740;
 
-  /* Tints: surfaces, chips, state blocks */
-  --green-t: #d3f0e4;
-  --green-t2: #a9e2c8;
-  --indigo-t: #dedcfe;
-  --indigo-t2: #c3bffd;
-  --orange-t: #ffe7c6;
-  --orange-t2: #ffd79e;
-  --blush-t: #fde9e4;
+  /* ---------- Soft tints: a state at low volume ---------- */
+  --green-t: #d6f7e8;
+  --green-t2: #aeefd1;
+  --indigo-t: #e4e1ff;
+  --indigo-t2: #c9c4ff;
+  --orange-t: #ffecd1;
+  --orange-t2: #ffd9a3;
+  --blush-t: #ffe6ea;
 
-  /* ---------- Radii ---------- */
+  /* ---------- Radii ----------
+     Softer than the board was. A card is a rounded tile, an action is a pill. */
   --r-xs: 8px;
-  --r-sm: 12px;
-  --r-md: 16px;
-  --r-lg: 20px;
-  --r-xl: 26px;
-  --r-2xl: 32px;
+  --r-sm: 11px;
+  --r-md: 14px;
+  --r-lg: 17px;
+  --r-xl: 20px;
+  --r-2xl: 24px;
   --r-pill: 999px;
-  /* Signature shape, from the reference poster language */
   --r-arch: 999px 999px 20px 20px;
 
   /* ---------- Spacing (4pt) ---------- */
@@ -100,16 +117,23 @@
   --s-9: 56px;
   --s-10: 72px;
 
-  /* ---------- Elevation: sheets and toasts only ---------- */
-  --e-2: 0 2px 10px rgba(39, 39, 39, 0.06);
-  --e-3: 0 14px 40px rgba(39, 39, 39, 0.14);
-  --e-4: 0 -8px 34px rgba(39, 39, 39, 0.16);
+  /* How far the floating tab bar sits above the bottom of the screen. */
+  --tabbar-gap: max(8px, calc(var(--safe-b) - 16px));
 
-  /* ---------- Type ---------- */
-  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* ---------- Elevation ----------
+     Almost none. Separation is fill, not shadow. The two exceptions are
+     things that genuinely float: the tab bar and a sheet. */
+  --e-2: 0 1px 2px rgba(13, 15, 20, 0.04);
+  --e-3: 0 12px 32px rgba(13, 15, 20, 0.16);
+  --e-4: 0 -8px 34px rgba(13, 15, 20, 0.14);
 
-  --t-display: 2.25rem; /* 36 */
+  /* ---------- Type ----------
+     One family. The display token is kept so nothing has to be renamed, but
+     it resolves to the same face: hierarchy comes from weight and size. */
+  --font-display: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+
+  --t-display: 2.1rem; /* 34 */
   --t-h1: 1.625rem; /* 26 */
   --t-h2: 1.25rem; /* 20 */
   --t-h3: 1.0625rem; /* 17 */
@@ -118,13 +142,11 @@
   --t-xs: 0.75rem; /* 12 */
 
   /* ---------- Motion: state change only ---------- */
-  /* A softer landing than the old curve, which arrived abruptly enough to
-     read as a stutter on a mid-range phone. */
   --ease: cubic-bezier(0.33, 1, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-1: 170ms;
-  --dur-2: 250ms;
-  --dur-3: 340ms;
+  --dur-1: 150ms;
+  --dur-2: 220ms;
+  --dur-3: 320ms;
 
   /* ---------- Z-index scale ---------- */
   --z-sticky: 20;
@@ -136,14 +158,6 @@
   /* ---------- Layout ---------- */
   --shell-max: 460px;
   --safe-b: env(safe-area-inset-bottom, 0px);
-
-  /* How far the floating tab bar sits above the bottom of the screen. Clearing
-     the whole home-indicator inset AND adding to it left the bar hovering well
-     up the display with a band of empty ground under it. The indicator glyph
-     only occupies the lowest few pixels of that inset, so the bar can sit
-     inside it and still never be touched by it. One value, so the scroll
-     padding and the toasts move with the bar instead of drifting from it. */
-  --tabbar-gap: max(8px, calc(var(--safe-b) - 16px));
   --safe-t: env(safe-area-inset-top, 0px);
 }
 

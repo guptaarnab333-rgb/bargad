@@ -44,14 +44,13 @@ export default function FamilyHome() {
         className={`intent ${f.looking ? 'intent--indigo' : 'intent--off'}`}
         style={{ marginTop: 18 }}
       >
-        <span style={{ color: f.looking ? 'var(--indigo-ink)' : 'var(--ink-3)' }}>
-          <BannerDoodle name="globe" />
-        </span>
+        {f.looking && matches.length > 0 && (
+          <span className="intent__num" aria-hidden="true">
+            {matches.length}
+          </span>
+        )}
         <div style={{ position: 'relative' }}>
-          <span
-            className="intent__label"
-            style={{ color: f.looking ? 'var(--indigo-ink)' : 'var(--ink-3)' }}
-          >
+          <span className="intent__label">
             <span className={`dot${f.looking ? ' dot--pulse' : ''}`} />
             {f.looking ? 'Looking for a Teacher' : 'Search paused'}
           </span>

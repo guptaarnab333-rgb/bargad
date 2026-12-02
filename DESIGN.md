@@ -2,12 +2,28 @@
 
 ## Visual Theme
 
-Flat colour blocks on a warm ground. The reference is mid-century graphic poster work: saturated
-shapes with hard edges, generous negative space, no outlines, no gradients, no glass. Separation
-comes from **fill contrast and spacing**, never from a border.
+**Signal.** Your state is the screen.
 
-Colour is not decoration here. Each of the four brand colours owns one product state, so a screen
-reads as colourful *and* as information.
+Everything in this product comes down to one declaration: a teacher is open to teach, or a family
+is looking for a teacher. So that declaration gets the only saturated colour on the screen, at
+full strength, as a block you cannot miss, with the number that matters set huge and faint behind
+it. Everything else goes quiet and grey around it.
+
+Three rules follow, and they decide most arguments:
+
+1. A brand colour is a **state**, never decoration. Green means open. Indigo means looking, and
+   carries the one action a screen is for. Orange means something needs attention. Blush means
+   closed or declined. Nothing is coloured because it would look nice coloured, which is why a
+   requirement card is grey and a fee is not orange.
+2. The quiet layer is **one grey**. Cards are `--sunk` with no border and no shadow; separation is
+   fill, never a line. A card that needs to stand out gets a state colour, not a heavier box.
+3. **One typeface.** Product UI has more type roles than a brand surface, and three competing
+   families turn that into noise. Instrument Sans carries headings, numbers, labels and body, and
+   weight does the work.
+
+This replaced a blackboard-and-chalk theme. That one was charming and it was a school metaphor,
+which is the wrong room: Bargad is not a classroom, it is how two adults find each other before
+any classroom exists.
 
 ## Logo
 
@@ -31,26 +47,29 @@ generically; a tight knot turned to mush below 48px; the crossing ribbons held t
 
 ## Color Palette
 
-Five committed colours on a cream ground. Strategy: **Full palette**, four named roles, each used
-deliberately.
+Four states on white, used at full strength. Strategy: **Restrained ground, committed signal**.
+One saturated block per screen, and almost no colour anywhere else.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--ink` | `#272727` | Text, primary buttons, the near-black anchor |
-| `--green` | `#0DAB76` | **Open to Teach** · accepted · tuition running |
-| `--indigo` | `#5248F8` | **Looking for a Teacher** · family side · requirements |
-| `--orange` | `#FFAC3E` | Limited availability · awaiting reply · needs attention |
-| `--blush` | `#FDD5CE` | Warm surface tint, quiet blocks, declined |
-| `--bg` | `#F5F1EA` | Page ground |
-| `--surface` | `#FFFFFF` | Raised blocks |
+| `--ink` | `#0D0F14` | Text, the near-black anchor |
+| `--green` | `#00C06A` | **Open to Teach** · accepted · tuition running |
+| `--indigo` | `#4B3BFF` | **Looking for a Teacher** · and every primary action |
+| `--orange` | `#FF9500` | Limited availability · awaiting reply · needs attention |
+| `--blush` | `#FFD3DA` | Closed, paused, declined |
+| `--bg` | `#FFFFFF` | Page ground |
+| `--sunk` | `#F1F3F7` | The quiet layer: every card, field and chip that is not a state |
 
-Each hue has a `-ink` variant (`--green-ink`, `--orange-ink`, `--indigo`) for text placed on its own
-tint, because the pure brand colours do not clear 4.5:1 on light backgrounds.
+Each state names the ink that reads **on it**: `--on-green` is near-black, `--on-indigo` is white.
+One `--on-brand` token cannot be both, which is why there are four. Separately, each hue keeps a
+`-ink` variant for text on its own soft tint.
 
-Ink ramp: `--ink` → `--ink-2` (#57534B) → `--ink-3` (#656158) → `--ink-4` (#8E897F). `--ink-3` was
-solved for, not guessed: it clears 4.5:1 on every surface in the system, worst case 4.63:1 on the
-indigo tint. Placeholders and inactive tab labels use `--ink-3`. `--ink-4` is decoration only
-(switch track, sheet grab handle) and never carries text.
+Ink ramp: `--ink` → `--ink-2` (#3D4150) → `--ink-3` (#5B6070) → `--ink-4` (#8D93A6). `--ink-3` is
+the binding case: it has to clear 4.5:1 on white and on `--sunk`. Placeholders use it. `--ink-4` is
+decoration only and never carries text.
+
+The nav bar is dark in both themes (`--nav-bg`), because it is the one piece of chrome always on
+screen and it should read as the app's frame rather than as another card.
 
 ## Light and dark
 
