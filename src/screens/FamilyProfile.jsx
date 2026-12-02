@@ -35,7 +35,7 @@ export default function FamilyProfile() {
             onChange={(p) => save({ photo: p })}
           />
           <div className="u-grow" style={{ paddingTop: 4 }}>
-            <h1 className="h1">{f.parentName}</h1>
+            <h2 className="h1">{f.parentName}</h2>
             <p className="sm" style={{ marginTop: 4 }}>
               Parent · {localityName(f.locality)}, {cityName(f.locality)}
             </p>

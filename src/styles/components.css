@@ -29,9 +29,13 @@
   overflow: hidden;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 600px) and (min-height: 700px) {
   /* On a desk the shell is an object on a page, not the page, so it goes back
-     into flow and the frame around it can breathe. */
+     into flow and the frame around it can breathe. This used to start at
+     900px, which left every tablet in portrait showing a 460px column
+     stranded on a flat field. The height condition keeps a phone in landscape
+     out of it, where a framed 345px-tall window would be worse than the full
+     screen. */
   .shell {
     position: relative;
     inset: auto;
@@ -70,7 +74,7 @@
 .deskframe {
   display: block;
 }
-@media (min-width: 900px) {
+@media (min-width: 600px) and (min-height: 700px) {
   .deskframe {
     display: grid;
     place-items: center;
@@ -243,7 +247,7 @@
   --btn-fg: var(--on-brand);
 }
 .btn--sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--s-4);
   font-size: var(--t-sm);
 }
@@ -384,12 +388,13 @@
   color: var(--on-tint-ink);
 }
 
-/* Filter chips */
+/* Filter chips. 44px tall: these are thumb targets on a phone, and they were
+   36px. */
 .fchip {
   flex: none;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-pill);
   background: var(--surface);
@@ -761,6 +766,11 @@ a.card:active {
   background: #fff;
   transition: transform var(--dur-2) var(--ease);
 }
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
 .switch[aria-checked='true']::after {
   transform: translateX(22px);
 }
@@ -977,7 +987,10 @@ a.card:active {
   border-radius: var(--r-pill);
   background: var(--hilite);
   pointer-events: none;
-  transition: transform var(--dur-2) var(--ease), width var(--dur-2) var(--ease);
+  /* Transform only. The bar is five equal columns, so the marker's width is
+     the same on every tab and the width transition never had anything to
+     animate: it just put a layout pass on the frame. */
+  transition: transform var(--dur-2) var(--ease);
 }
 .tab {
   position: relative;
@@ -1201,6 +1214,18 @@ a.card:active {
   transform: scaleX(1);
 }
 
+/* A person's name inside a card is a link to them, and at text height it was
+   a 26px target. The text keeps its size; the hit area grows around it. */
+.namelink {
+  position: relative;
+  display: inline-block;
+}
+.namelink::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+
 /* ---------------- Request timeline ---------------- */
 .timeline {
   display: flex;
@@ -1338,9 +1363,41 @@ a.card:active {
   line-height: 1.4;
   font-family: inherit;
 }
-.composer__input:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--indigo);
+/* Every other field states its placeholder colour; this one inherited the
+   browser's grey and came out at 4.25:1 in light and 3.38:1 in dark. */
+.composer__input::placeholder {
+  color: var(--ink-3);
+}
+/* The one control that opted out of the focus system. */
+.composer__input:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+/* ---------------- The action a detail screen is for ----------------
+   On a teacher's profile the only way to act sat at the very bottom, under the
+   intro, the details, the verification panel and three reviews: 92% down a
+   2,405px page. It floats above the tab bar now, in the same language as it,
+   so reading and acting are not sequential. */
+.actionbar {
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: calc(var(--tabbar-gap) + 78px);
+  z-index: var(--z-sticky);
+  padding: 10px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--e-3);
+}
+.actionbar__note {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+}
+/* Room to scroll past the floating action bar. */
+.page--hasaction {
+  padding-bottom: calc(var(--s-9) + 86px);
 }
 
 /* ---------------- Notices ---------------- */
@@ -1650,6 +1707,15 @@ a.card:active {
 }
 /* Underneath the button, not inside it. Inside, it was the paragraph that
    turned a button back into a card. */
+.rolecard__lead {
+  display: block;
+  margin-bottom: var(--s-2);
+  padding: 0 var(--s-4);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: center;
+}
 .rolecard__body {
   display: block;
   margin-top: var(--s-2);
@@ -1821,17 +1887,20 @@ a.card:active {
   background: none;
   margin: -16px 0;
 }
+/* The active dot used to grow from 9px to 26px wide, which animates layout.
+   A uniform scale says the same thing on the compositor, and a circle stays a
+   circle: scaling one axis would have squashed the corner radius with it. */
 .intro__dot::before {
   content: '';
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: var(--r-pill);
   background: rgba(39, 39, 39, 0.22);
-  transition: width var(--dur-2) var(--ease), background var(--dur-2);
+  transition: transform var(--dur-2) var(--ease), background var(--dur-2);
 }
 .intro__dot--on::before {
-  width: 26px;
+  transform: scale(1.45);
   background: var(--ink);
 }
 @keyframes introIn {
@@ -1938,6 +2007,10 @@ a.card:active {
 .lmap .leaflet-control-attribution {
   font-size: 9px;
   background: rgba(255, 255, 255, 0.7);
+}
+
+.lmap--loading {
+  background: var(--sunk);
 }
 
 /* ---------------- Search bar ---------------- */
@@ -2069,6 +2142,11 @@ a.card:active {
   display: inline-grid;
   justify-items: center;
   flex: none;
+}
+.avatarin__btn::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 .avatarin__btn {
   position: absolute;

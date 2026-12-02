@@ -150,7 +150,9 @@ export function TopBar({ title, back, right, onBack }) {
           <IcBack size={20} />
         </button>
       )}
-      <span className="topbar__title u-grow u-truncate">{title}</span>
+      {/* Find Teachers, Messages and Requests had no heading of any level,
+          because the only title on them was rendered as a span. */}
+      <h1 className="topbar__title u-grow u-truncate">{title}</h1>
       {right}
     </header>
   )
@@ -616,6 +618,27 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }) {
         {footer && <div className="sheet__foot">{footer}</div>}
       </div>
     </>,
+    host
+  )
+}
+
+/* ---------------- The action a detail screen is for ----------------
+   Portalled onto the shell for the same reason the sheet is: anything
+   positioned against the shell must not live inside the thing that scrolls,
+   or its "bottom" means the bottom of the scrolled content. */
+export function ActionBar({ children, note }) {
+  /* The host is found after mount, not during render. Unlike a sheet, which
+     only ever opens once the app is on screen, this renders on the first pass:
+     at that point the shell it portals into is still being built, so looking
+     for it during render finds nothing and the bar never appears. */
+  const [host, setHost] = useState(null)
+  useEffect(() => setHost(document.querySelector('.shell')), [])
+  if (!host) return null
+  return createPortal(
+    <div className="actionbar">
+      {children}
+      {note && <span className="xs actionbar__note">{note}</span>}
+    </div>,
     host
   )
 }

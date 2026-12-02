@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../store/AppContext'
 import { SLOTS } from '../data/seed'
-import { Avatar, Button, Chip, Field, KV, OptionGroup, Sheet, TopBar } from '../components/UI'
+import { ActionBar, Avatar, Button, Chip, Field, KV, OptionGroup, Sheet, TopBar } from '../components/UI'
 import { IcCheck, IcInfo, IcLock, IcPin, IcX } from '../components/Icons'
 import { asList, budgetLabel, budgetUpTo, distanceFrom, distLabel, formatLabel, formatsOf, inr, localityName, modeLabel, modesFor, requirementById, scoreRequirementForTeacher, shares, slotLabel } from '../lib/utils'
 
@@ -62,15 +62,15 @@ export default function RequirementDetail() {
     <>
       <TopBar title="" back />
 
-      <div className="page" style={{ paddingTop: 4 }}>
+      <div className="page page--hasaction" style={{ paddingTop: 4 }}>
         <p className="eyebrow">A family needs</p>
-        <h1 className="display" style={{ marginTop: 8, fontSize: '2rem' }}>
+        <h2 className="display" style={{ marginTop: 8, fontSize: '2rem' }}>
           {r.subjects.join(' & ')}
           <br />
           <em>
             {r.classLevel} · {r.board}
           </em>
-        </h1>
+        </h2>
 
         <div className="u-wrap" style={{ marginTop: 16 }}>
           <Chip tone="indigo">
@@ -158,27 +158,25 @@ export default function RequirementDetail() {
         <div className="notice notice--orange" style={{ marginTop: 18 }}>
           <IcLock size={19} />
           <span className="sm">
-            This is a requirement, not a child. Names appear only if they accept you.
+            You are looking at what a family asked for. Their names only appear if they accept you.
           </span>
         </div>
 
-        <div style={{ marginTop: 26 }}>
-          {already ? (
-            <Button block variant="quiet" onClick={() => nav('/t/requests')}>
-              See your offer
-            </Button>
-          ) : (
-            <>
-              <Button block onClick={() => setOffering(true)}>
-                Offer to teach
-              </Button>
-              <p className="xs" style={{ textAlign: 'center', marginTop: 10 }}>
-                Always free to reply.
-              </p>
-            </>
-          )}
-        </div>
       </div>
+
+      {already ? (
+        <ActionBar>
+          <Button block variant="quiet" onClick={() => nav('/t/requests')}>
+            See your offer
+          </Button>
+        </ActionBar>
+      ) : (
+        <ActionBar note="Replying is free, and always will be.">
+          <Button block onClick={() => setOffering(true)}>
+            Offer to teach
+          </Button>
+        </ActionBar>
+      )}
 
       {/* ---- Structured response ---- */}
       <Sheet
@@ -280,7 +278,7 @@ export default function RequirementDetail() {
           <div className="notice" style={{ marginBottom: 24 }}>
             <IcInfo size={18} />
             <span>
-              Above their budget. Say so now, not after a demo.
+              This is more than they said they can pay. Worth mentioning in your note.
             </span>
           </div>
         )}

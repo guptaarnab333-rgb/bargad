@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LocalityPicker } from '../components/LocalityPicker'
+/* The map is a third of the download and lives on one step of one flow, so it
+   loads when somebody reaches that step rather than for everybody at boot. */
+const LocalityPicker = lazy(() =>
+  import('../components/LocalityPicker').then((m) => ({ default: m.LocalityPicker }))
+)
 import { AGE_BANDS, BOARDS, CLASSES, FORMATS, LOCALITIES, SEATS_CAP, SLOTS } from '../data/seed'
 import { Button, Field, OptionGroup, Progress, SubjectPicker, TopBar } from '../components/UI'
 import { useApp } from '../store/AppContext'
@@ -110,7 +114,7 @@ export default function OnboardTeacher() {
       : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1]
 
   return (
-    <div className="shell__scroll onboard">
+    <main id="main" tabIndex={-1} className="shell__scroll onboard">
       <div className="onboard__bg" aria-hidden="true">
         <span className="blob blob--a" />
         <span className="blob blob--b" />
@@ -127,9 +131,9 @@ export default function OnboardTeacher() {
       <div className="page" key={step}>
         {step === 1 && (
           <>
-            <h1 className="h1">Who are you?</h1>
+            <h2 className="h1">Who are you?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Families see this first, so write it the way you speak.
+              Families read this first. Write it the way you would say it.
             </p>
             <Field label="Full name">
               <input
@@ -174,9 +178,9 @@ export default function OnboardTeacher() {
 
         {step === 2 && (
           <>
-            <h1 className="h1">What do you teach?</h1>
+            <h2 className="h1">What do you teach?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Families search by this, so pick only what you will take.
+              Families search by these, so pick what you would actually take on.
             </p>
             <Field group label="Subjects">
               <SubjectPicker
@@ -225,17 +229,19 @@ export default function OnboardTeacher() {
 
         {step === 3 && (
           <>
-            <h1 className="h1">Where do you teach?</h1>
+            <h2 className="h1">Where do you teach?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Only your area is shown, never your address.
+              Families see the name of your area. Your address stays with you.
             </p>
             <Field group label="Your area">
+              <Suspense fallback={<div className="lmap lmap--loading" />}>
               <LocalityPicker
                 value={d.locality}
                 coords={d.coords}
                 radiusKm={d.radiusKm}
                 onChange={(id, coords) => setD((x) => ({ ...x, locality: id, coords }))}
               />
+              </Suspense>
             </Field>
             <Field group label="How you teach">
               <OptionGroup
@@ -264,9 +270,9 @@ export default function OnboardTeacher() {
 
         {step === 4 && (
           <>
-            <h1 className="h1">When and how much</h1>
+            <h2 className="h1">When and how much</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              You set your fee, and it is shown openly.
+              You set your own fee, and families see it before they message you.
             </p>
             <Field group label="Availability">
               <OptionGroup
@@ -314,7 +320,7 @@ export default function OnboardTeacher() {
 
         {step === 5 && (
           <>
-            <h1 className="h1">Taking students now?</h1>
+            <h2 className="h1">Taking students now?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
               When you are full, families stop sending requests.
             </p>
@@ -375,6 +381,6 @@ export default function OnboardTeacher() {
           {step === STEPS ? 'Go live' : 'Continue'}
         </Button>
       </div>
-    </div>
+    </main>
   )
 }

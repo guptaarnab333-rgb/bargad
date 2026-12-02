@@ -150,7 +150,7 @@ export function RespondSheet({ open, onClose, who, onResolve }) {
               <div className="u-grow">
                 <span className="h3">Ask something first</span>
                 <p className="sm" style={{ marginTop: 2 }}>
-                  One question, no chat yet.
+                  Ask one thing before you decide. This does not open a chat.
                 </p>
               </div>
             </div>
@@ -174,7 +174,7 @@ export function RespondSheet({ open, onClose, who, onResolve }) {
               <div className="u-grow">
                 <span className="h3">Decline</span>
                 <p className="sm" style={{ marginTop: 2 }}>
-                  A clear no beats silence.
+                  They would rather hear no than wait a week.
                 </p>
               </div>
             </div>

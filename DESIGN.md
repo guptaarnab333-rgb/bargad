@@ -109,27 +109,36 @@ Display type never appears in buttons, labels or data. Scale is a fixed rem ramp
 
 ## Voice
 
-Microcopy is written to fixed limits, not to taste.
+Write the way a person would say it out loud.
 
-- **Headlines**: 3 to 5 words.
-- **Body under a headline**: one sentence, 12 words at most.
-- **Buttons, chips, hints, placeholders**: 1 to 3 words. Verb plus object where there is an
-  object ("Send request", "Start tuition"), a bare verb where there is not ("Accept",
-  "Propose").
-- **Tone**: professional, warm, plain. No marketing language, no exclamation marks, no em dashes.
+Controls are short because a control has one job. Labels name the thing. Buttons are a verb and
+its object: "Send request", "Start tuition", "Ask a question". A toast says what happened, or what
+is missing, in the user's own words.
 
-Three kinds of text may run to two short sentences, because the second sentence carries a
-commitment the product is built on, and cutting it would delete the promise rather than shorten
-the copy:
+Everything longer is a sentence, not a fragment. This replaced a hard word budget (headlines of 3
+to 5 words, body of 12, buttons of 3) that had produced a page of clipped lines nobody speaks in:
+"A clear no beats silence", "One question, no chat yet", "No agency, no commission, no charge to
+reply". The facts were right and the voice was not, so the limits went and the facts stayed.
 
-- What Bargad has and has not verified.
+Four habits to avoid, because they are what the word budget kept producing:
+
+- The punchy closer that restates the line above it.
+- "Not X, but Y", and its clipped tail, "..., no guessing".
+- The aphorism standing in for the specific claim.
+- Three parallel fragments where one sentence would do.
+
+No marketing language, no exclamation marks, no em dashes.
+
+Three kinds of text run long on purpose, because the second sentence carries a commitment the
+product is built on, and cutting it would delete the promise rather than shorten the copy:
+
+- What Bargad has and has not checked.
 - What stays private until a request is accepted.
 - That neither side is ever charged.
 
-Two deliberate exceptions to the word limits. Search placeholders teach the search grammar by
-example ("Class 9 maths in Dalanwala"), and the onboarding "Still needed" line names every
-missing field, because a button that refuses to say why is what stranded people in the first
-place.
+Search placeholders teach the search grammar by example ("Class 9 maths in Dalanwala"), and the
+onboarding "Still needed" line names every missing field, because a button that refuses to say
+why is what stranded people in the first place.
 
 ## Shape
 

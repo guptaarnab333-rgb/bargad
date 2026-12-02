@@ -17,22 +17,22 @@ const SLIDES = [
     doodle: 'plane',
     tint: 'intro--green',
     token: '--green-t',
-    title: 'No one in between',
-    body: 'No agency, no commission, no charge to reply.',
+    title: 'There is no agency here',
+    body: 'You deal with each other directly, and Bargad never takes a cut.',
   },
   {
     doodle: 'book',
     tint: 'intro--indigo',
     token: '--indigo-t',
-    title: 'Both sides choose',
-    body: 'Teachers pick families. Families pick teachers.',
+    title: 'Both sides get to choose',
+    body: 'A teacher can turn down a request, and so can you. Nothing opens until you both agree.',
   },
   {
     doodle: 'globe',
     tint: 'intro--orange',
     token: '--orange-t',
     title: 'Teachers near you',
-    body: 'See fees and free seats before you message.',
+    body: 'You can see fees, subjects and free seats before you message anyone.',
   },
 ]
 
@@ -56,7 +56,7 @@ export default function Intro() {
   }
 
   return (
-    <div className="shell__scroll">
+    <main id="main" tabIndex={-1} className="shell__scroll">
       <div className={`intro ${slide.tint}`}>
         <div className="intro__top">
           <Logo size={30} />
@@ -92,6 +92,6 @@ export default function Intro() {
           </Button>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

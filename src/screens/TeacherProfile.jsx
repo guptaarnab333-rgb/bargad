@@ -36,7 +36,7 @@ export default function TeacherProfile() {
             onChange={(p) => save({ photo: p })}
           />
           <div className="u-grow" style={{ paddingTop: 4 }}>
-            <h1 className="h1">{t.name}</h1>
+            <h2 className="h1">{t.name}</h2>
             <p className="sm" style={{ marginTop: 4 }}>
               {t.subjects.join(', ')} · {teachesRange(t)}
             </p>
@@ -430,7 +430,7 @@ export default function TeacherProfile() {
         open={sheet === 'fee'}
         onClose={() => setSheet(null)}
         title="What you teach"
-        subtitle="Families search by exactly this."
+        subtitle="This is what families search by."
         footer={
           <Button block onClick={() => setSheet(null)}>
             Done

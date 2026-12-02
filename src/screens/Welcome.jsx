@@ -13,13 +13,13 @@ const ROLES = [
   {
     id: 'teacher',
     title: 'I teach',
-    body: 'Set your subjects, area and fee.',
+    body: 'You set your subjects, your area and your fee.',
     cls: 'rolecard--teach',
   },
   {
     id: 'family',
     title: 'I need a teacher',
-    body: 'Tell us what your child needs.',
+    body: 'You say what your child needs help with.',
     cls: 'rolecard--find',
   },
 ]
@@ -36,7 +36,7 @@ export default function Welcome() {
   }
 
   return (
-    <div className="shell__scroll">
+    <main id="main" tabIndex={-1} className="shell__scroll">
       <div className="welcome">
         {/* Background only. Nothing in here competes with the choice. */}
         <div className="welcome__bg" aria-hidden="true">
@@ -63,16 +63,16 @@ export default function Welcome() {
         <div className="welcome__choice">
           {ROLES.map(({ id, title, body, cls }) => (
             <div key={id} className="rolepick">
+              <span className="rolecard__lead">{body}</span>
               <button className={`rolecard ${cls}`} onClick={() => go(id)}>
                 {title}
               </button>
-              <span className="rolecard__body">{body}</span>
             </div>
           ))}
 
           {(state.teacher || state.family) && (
             <p className="xs" style={{ textAlign: 'center', marginTop: 14 }}>
-              Already set up on this device. Pick one.
+              You have set up both accounts on this device. Pick the one you want.
             </p>
           )}
         </div>
@@ -82,10 +82,10 @@ export default function Welcome() {
             Already here? <strong>Log in</strong>
           </button>
           <p className="xs" style={{ textAlign: 'center' }}>
-            Prototype · People and data are fictional
+            This is a prototype. Everyone in it is made up.
           </p>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

@@ -71,7 +71,7 @@ export default function FamilyRequests() {
                     <Avatar name={t.name} photo={t.photo} size={56} />
                     <div className="u-grow">
                       <div className="u-spread" style={{ gap: 10, alignItems: 'flex-start' }}>
-                        <Link to={`/f/teacher/${t.id}`} className="h3 u-grow">
+                        <Link to={`/f/teacher/${t.id}`} className="h3 u-grow namelink">
                           {t.name}
                         </Link>
                         <Chip tone={s.tone}>{s.label}</Chip>

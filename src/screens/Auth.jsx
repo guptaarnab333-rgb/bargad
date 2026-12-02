@@ -96,7 +96,7 @@ export default function Auth() {
   }
 
   return (
-    <div className="shell__scroll">
+    <main id="main" tabIndex={-1} className="shell__scroll">
       <TopBar back onBack={back} title={returning ? 'Log in' : 'Save your profile'} />
       <div className="page">
         {stage === 'choose' && (
@@ -104,7 +104,7 @@ export default function Auth() {
             <div className="authart">
               <Doodle name="globe" size={96} weight={1.4} />
             </div>
-            <h1 className="h1">{returning ? 'Welcome back' : 'Save your profile'}</h1>
+            <h2 className="h1">{returning ? 'Welcome back' : 'Save your profile'}</h2>
             <p className="body" style={{ marginTop: 10, marginBottom: 24 }}>
               {returning
                 ? 'Use the number or email you signed up with.'
@@ -142,7 +142,7 @@ export default function Auth() {
 
         {stage === 'phone' && (
           <>
-            <h1 className="h1">Your phone number</h1>
+            <h2 className="h1">Your phone number</h2>
             <p className="body" style={{ marginTop: 10, marginBottom: 24 }}>
               We will text you a six digit code.
             </p>
@@ -163,7 +163,7 @@ export default function Auth() {
             <Button
               block
               aria-disabled={!phoneOk}
-              onClick={() => (phoneOk ? setStage('otp') : toast('Enter 10 digits'))}
+              onClick={() => (phoneOk ? setStage('otp') : toast('Enter all 10 digits'))}
             >
               Send code
             </Button>
@@ -172,7 +172,7 @@ export default function Auth() {
 
         {stage === 'otp' && (
           <>
-            <h1 className="h1">Enter the code</h1>
+            <h2 className="h1">Enter the code</h2>
             <p className="body" style={{ marginTop: 10, marginBottom: 24 }}>
               Sent to +91 {phone}.{' '}
               <button className="linkish" onClick={() => setStage('phone')}>
@@ -211,7 +211,7 @@ export default function Auth() {
 
         {stage === 'email' && (
           <>
-            <h1 className="h1">Your email address</h1>
+            <h2 className="h1">Your email address</h2>
             <p className="body" style={{ marginTop: 10, marginBottom: 24 }}>
               We will send a link that signs you in.
             </p>
@@ -240,7 +240,7 @@ export default function Auth() {
             <div className="authart">
               <Doodle name="plane" size={96} weight={1.4} />
             </div>
-            <h1 className="h1">Check your email</h1>
+            <h2 className="h1">Check your email</h2>
             <p className="body" style={{ marginTop: 10, marginBottom: 24 }}>
               We sent a sign-in link to <strong>{email.trim()}</strong>.
             </p>
@@ -257,6 +257,6 @@ export default function Auth() {
           </>
         )}
       </div>
-    </div>
+    </main>
   )
 }

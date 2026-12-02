@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../store/AppContext'
 import { REVIEWS, SLOTS } from '../data/seed'
-import { Avatar, Button, Chip, KV, Sheet, Stars, TopBar, Field, OptionGroup } from '../components/UI'
+import { ActionBar, Avatar, Button, Chip, KV, Sheet, Stars, TopBar, Field, OptionGroup } from '../components/UI'
 import { CapacityChip, VerifiedChip } from '../components/Cards'
 import { IcCheck, IcInfo, IcLock, IcPin, IcShield } from '../components/Icons'
 import { avgScore, budgetLabel, distanceFrom, distLabel, formatLabel, inr, localityName, modeLabel, modesFor, slotLabel, teacherById, teachesRange } from '../lib/utils'
@@ -56,12 +56,12 @@ export default function TeacherDetail() {
     <>
       <TopBar title="" back />
 
-      <div className="page" style={{ paddingTop: 4 }}>
+      <div className="page page--hasaction" style={{ paddingTop: 4 }}>
         {/* ---- Identity ---- */}
         <div className="u-row" style={{ gap: 16, alignItems: 'flex-start' }}>
           <Avatar name={t.name} photo={t.photo} size={96} />
           <div className="u-grow" style={{ paddingTop: 4 }}>
-            <h1 className="h1">{t.name}</h1>
+            <h2 className="h1">{t.name}</h2>
             <p className="sm" style={{ marginTop: 4 }}>
               {t.subjects.join(', ')} · {teachesRange(t)}
             </p>
@@ -166,7 +166,7 @@ export default function TeacherDetail() {
             ))}
           </ul>
           <p className="xs" style={{ marginTop: 14, lineHeight: 1.5 }}>
-            Bargad has seen these documents, not confirmed them. Meet before you decide.
+            Bargad has looked at these documents but has not checked them with the issuer. Meet before you decide.
           </p>
         </div>
 
@@ -217,33 +217,32 @@ export default function TeacherDetail() {
         <div className="notice notice--orange" style={{ marginTop: 24 }}>
           <IcLock size={19} />
           <span className="sm">
-            <strong className="strong">Nothing private here.</strong> A chat opens only if{' '}
-            {t.name.split(' ')[0]} accepts.
+            Your request shows your area and what you need. A chat only opens if{' '}
+            {t.name.split(' ')[0]} accepts it.
           </span>
         </div>
 
-        {/* ---- CTA ---- */}
-        <div style={{ marginTop: 26 }}>
-          {already ? (
-            <Button block variant="quiet" onClick={() => nav('/f/requests')}>
-              See your request
-            </Button>
-          ) : canRequest ? (
-            <Button block onClick={() => setSending(true)}>
-              Send request
-            </Button>
-          ) : (
-            <>
-              <Button block variant="quiet" disabled>
-                {t.name.split(' ')[0]} is currently full
-              </Button>
-              <p className="xs" style={{ textAlign: 'center', marginTop: 10 }}>
-                Full teachers are shown, but not contactable.
-              </p>
-            </>
-          )}
-        </div>
       </div>
+
+      {already ? (
+        <ActionBar>
+          <Button block variant="quiet" onClick={() => nav('/f/requests')}>
+            See your request
+          </Button>
+        </ActionBar>
+      ) : canRequest ? (
+        <ActionBar note={`${t.name.split(' ')[0]} sees your message and decides.`}>
+          <Button block onClick={() => setSending(true)}>
+            Ask {t.name.split(' ')[0]} to teach
+          </Button>
+        </ActionBar>
+      ) : (
+        <ActionBar note="You can still read the profile.">
+          <Button block variant="quiet" disabled>
+            {t.name.split(' ')[0]} has no free seats
+          </Button>
+        </ActionBar>
+      )}
 
       {/* ---- Structured request ---- */}
       <Sheet

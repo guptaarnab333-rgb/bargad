@@ -70,7 +70,9 @@ function RoleLayout({ role, children }) {
   }
   return (
     <>
-      <div className="shell__scroll shell__scroll--tabbed">{children}</div>
+      <main id="main" tabIndex={-1} className="shell__scroll shell__scroll--tabbed">
+        {children}
+      </main>
       <TabBar role={role} badges={badges} />
     </>
   )
@@ -88,6 +90,11 @@ export default function App() {
   return (
     <div className="deskframe">
       <div className="shell">
+        {/* The first thing Tab reaches. Nothing could be skipped before,
+            because there was nothing to skip to. */}
+        <a className="skip" href="#main">
+          Skip to the page
+        </a>
         <ScrollReset />
         <ThemeSwitch />
         <Routes>

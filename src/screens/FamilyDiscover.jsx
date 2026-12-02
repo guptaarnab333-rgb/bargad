@@ -154,7 +154,7 @@ export default function FamilyDiscover() {
           <Empty
             doodle="globe"
             title="No matches"
-            body="Budget and area cut the list down hardest."
+            body="Budget and area narrow it the most. Try widening one of them."
             action={
               <Button
                 variant="quiet"

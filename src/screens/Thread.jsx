@@ -155,7 +155,7 @@ export default function Thread({ role }) {
         }
       />
 
-      <div className="shell__scroll">
+      <main id="main" tabIndex={-1} className="shell__scroll">
         <div className="chat">
           <div className="chatsys">
             Contact details are yours to share. Bargad shares nothing.
@@ -266,7 +266,7 @@ export default function Thread({ role }) {
 
           <div ref={endRef} />
         </div>
-      </div>
+      </main>
 
       {/* ---- Composer ---- */}
       <div className="composer">
@@ -298,7 +298,7 @@ export default function Thread({ role }) {
         <button
           className={`iconbtn iconbtn--solid${text.trim() ? '' : ' iconbtn--waiting'}`}
           aria-label="Send"
-          onClick={() => (text.trim() ? send() : toast('Write a message first.'))}
+          onClick={() => (text.trim() ? send() : toast('Write a message first'))}
           aria-disabled={!text.trim()}
         >
           <IcSend size={19} />

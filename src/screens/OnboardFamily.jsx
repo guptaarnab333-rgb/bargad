@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LocalityPicker } from '../components/LocalityPicker'
+/* The map is a third of the download and lives on one step of one flow, so it
+   loads when somebody reaches that step rather than for everybody at boot. */
+const LocalityPicker = lazy(() =>
+  import('../components/LocalityPicker').then((m) => ({ default: m.LocalityPicker }))
+)
 import { BOARDS, BUDGET_CAP, CLASSES, FORMATS, LOCALITIES, SLOTS } from '../data/seed'
 import { Button, Field, OptionGroup, Progress, SubjectPicker, TopBar } from '../components/UI'
 import { useApp } from '../store/AppContext'
@@ -93,7 +97,7 @@ export default function OnboardFamily() {
       : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1]
 
   return (
-    <div className="shell__scroll onboard">
+    <main id="main" tabIndex={-1} className="shell__scroll onboard">
       <div className="onboard__bg" aria-hidden="true">
         <span className="blob blob--a" />
         <span className="blob blob--b" />
@@ -110,9 +114,9 @@ export default function OnboardFamily() {
       <div className="page" key={step}>
         {step === 1 && (
           <>
-            <h1 className="h1">Who is this for?</h1>
+            <h2 className="h1">Who is this for?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Teachers never see your child’s name until you accept.
+              No teacher sees your child’s name until you accept one of them.
             </p>
             <Field label="Parent's name">
               <input
@@ -139,9 +143,9 @@ export default function OnboardFamily() {
 
         {step === 2 && (
           <>
-            <h1 className="h1">What do they need?</h1>
+            <h2 className="h1">What do they need?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Teachers read this to decide if they can help.
+              Teachers read this to work out whether they can help.
             </p>
             <Field group label="Class">
               <OptionGroup
@@ -171,7 +175,7 @@ export default function OnboardFamily() {
             </Field>
             <Field
               label="What is going wrong"
-              hint="Teachers read this first."
+              hint="This is the first thing a teacher reads."
             >
               <textarea
                 className="textarea"
@@ -185,16 +189,18 @@ export default function OnboardFamily() {
 
         {step === 3 && (
           <>
-            <h1 className="h1">Where and when?</h1>
+            <h2 className="h1">Where and when?</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Only your area is shown, never your address.
+              Teachers see the name of your area. Your address stays with you.
             </p>
             <Field group label="Your area">
+              <Suspense fallback={<div className="lmap lmap--loading" />}>
               <LocalityPicker
                 value={d.locality}
                 coords={d.coords}
                 onChange={(id, coords) => setD((x) => ({ ...x, locality: id, coords }))}
               />
+              </Suspense>
             </Field>
             <Field group label="How classes happen">
               <OptionGroup
@@ -214,7 +220,7 @@ export default function OnboardFamily() {
                 wide
               />
             </Field>
-            <Field group label="Class format" hint="Either, or both.">
+            <Field group label="Class format" hint="You can pick both.">
               <OptionGroup
                 options={FORMATS}
                 value={d.formats}
@@ -227,9 +233,9 @@ export default function OnboardFamily() {
 
         {step === 4 && (
           <>
-            <h1 className="h1">Your monthly budget</h1>
+            <h2 className="h1">Your monthly budget</h2>
             <p className="body" style={{ marginTop: 8, marginBottom: 26 }}>
-              Teachers show their fees, so nobody wastes time.
+              Every teacher shows their fee up front, so you can rule people out early.
             </p>
             <Field label="Monthly budget">
               <div
@@ -295,6 +301,6 @@ export default function OnboardFamily() {
           {step === STEPS ? 'Start looking' : 'Continue'}
         </Button>
       </div>
-    </div>
+    </main>
   )
 }

@@ -139,7 +139,7 @@ export default function TeacherDiscover() {
           <Empty
             doodle="beaker"
             title="No matches"
-            body="Clearing a filter usually brings some back."
+            body="Clearing one filter usually brings some back."
             action={
               <Button
                 variant="quiet"
