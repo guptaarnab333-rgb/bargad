@@ -229,7 +229,7 @@
   --btn-fg: var(--on-brand);
 }
 .btn--quiet {
-  --btn-bg: var(--surface);
+  --btn-bg: var(--sunk);
   --btn-fg: var(--ink);
 }
 .btn--sunk {
@@ -261,7 +261,7 @@
   width: 44px;
   height: 44px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--sunk);
   color: var(--ink);
   flex: none;
   transition: transform var(--dur-1) var(--ease), background var(--dur-1);
@@ -337,6 +337,13 @@
   color: var(--ink-3);
 }
 
+/* SURFACE LEVELS
+   The page ground is white. An object that has to read as its own thing on it
+   takes --sunk; an object sitting on a --sunk card takes white. Nothing is
+   ever white on white: hover is not an affordance on a phone, so every
+   boundary has to be visible at rest.
+   ---------------------------------------------------------------- */
+
 /* ---------------- Chips ---------------- */
 .chip {
   display: inline-flex;
@@ -399,7 +406,7 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--sunk);
   font-size: var(--t-xs);
   font-weight: 600;
   color: var(--ink-2);
@@ -650,7 +657,7 @@ a.card:active {
   gap: var(--s-2);
 }
 .kv > div {
-  background: var(--surface);
+  background: var(--sunk);
   padding: var(--s-4);
   border-radius: var(--r-md);
 }
@@ -864,7 +871,7 @@ a.card:active {
 .textarea,
 .select {
   width: 100%;
-  background: var(--surface);
+  background: var(--sunk);
   border-radius: var(--r-md);
   padding: 15px var(--s-4);
   /* 16px is the floor below which iOS zooms the whole page in on focus. Never
@@ -908,7 +915,7 @@ a.card:active {
   min-height: 36px;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--sunk);
   font-size: var(--t-xs);
   font-weight: 600;
   color: var(--ink-2);
@@ -1338,7 +1345,7 @@ a.card:active {
 }
 .bub--them {
   align-self: flex-start;
-  background: var(--surface);
+  background: var(--sunk);
   border-bottom-left-radius: 7px;
 }
 .bub--me {
@@ -1388,7 +1395,7 @@ a.card:active {
   max-height: 110px;
   padding: 12px var(--s-4);
   border-radius: var(--r-lg);
-  background: var(--bg);
+  background: var(--sunk);
   font-size: 1rem; /* iOS focus-zoom floor, as above */
   resize: none;
   line-height: 1.4;
@@ -1477,7 +1484,7 @@ a.card:active {
 
 /* ---------------- Sponsored slot ---------------- */
 .promo {
-  background: var(--surface);
+  background: var(--sunk);
   border-radius: var(--r-xl);
   padding: var(--s-5);
   display: flex;
@@ -1957,7 +1964,7 @@ a.card:active {
   width: 100%;
   padding: 14px var(--s-4);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: var(--sunk);
   color: var(--ink-3);
   text-align: left;
 }
@@ -2060,7 +2067,7 @@ a.card:active {
   padding: 0 14px;
   min-height: 44px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--sunk);
   color: var(--ink-3);
 }
 .searchbar__input {
@@ -2140,7 +2147,7 @@ a.card:active {
   min-width: 0;
   height: 56px;
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: var(--sunk);
   text-align: center;
   /* Above the 16px floor, so iOS does not zoom the page on focus. */
   font-size: 1.35rem;
@@ -2288,7 +2295,7 @@ a.card:active {
   width: 36px;
   height: 36px;
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background: var(--sunk);
   color: var(--ink);
   font-size: 20px;
   line-height: 1;
@@ -2326,7 +2333,7 @@ a.card:active {
   transition: background var(--dur-1), color var(--dur-1);
 }
 .cal__day:hover:not([disabled]) {
-  background: var(--surface);
+  background: var(--sunk);
 }
 .cal__day[disabled] {
   color: var(--ink-4);
@@ -2422,7 +2429,7 @@ a.card:active {
 
 /* ---------------- A row that states its answer and opens on tap ---------- */
 .prow {
-  background: var(--surface);
+  background: var(--sunk);
   border-radius: var(--r-lg);
   overflow: hidden;
 }
