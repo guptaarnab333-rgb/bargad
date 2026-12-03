@@ -4,10 +4,9 @@ import { useMemo, useState } from 'react'
 import { useApp } from '../store/AppContext'
 import { CAPACITY, REQUIREMENTS, SEATS_CAP } from '../data/seed'
 import { RequirementCard, RequestCard } from '../components/Cards'
-import { Button, Chip, Sheet, OptionGroup, SectionHead, Avatar } from '../components/UI'
-import { BannerDoodle, Logo } from '../components/Brand'
+import { Button, Sheet, OptionGroup, SectionHead, Avatar } from '../components/UI'
 import { IcArrow, IcSliders } from '../components/Icons'
-import { dayLabel, greeting, inr, localityName, requirementById, scoreRequirementForTeacher, seatsLabel, seatsLine, slotShort, teachesRange } from '../lib/utils'
+import { dayLabel, greeting, inr, localityName, postedAgoHours, requirementById, scoreRequirementForTeacher, seatsLabel, slotShort, teachesRange } from '../lib/utils'
 
 export default function TeacherHome() {
   const { state, dispatch, toast } = useApp()
@@ -30,6 +29,16 @@ export default function TeacherHome() {
     (r) => r.direction === 'received' && r.status === 'pending'
   )
   const live = state.threads.filter((th) => th.withRequirement)
+
+  /* Families who posted in the last seven days and fit this teacher,
+     answered or not: it measures demand nearby, not the to-do list. */
+  const fresh = useMemo(
+    () =>
+      REQUIREMENTS.filter((r) => postedAgoHours(r.posted) < 168).filter(
+        (r) => scoreRequirementForTeacher(r, t).score >= 55
+      ).length,
+    [t]
+  )
 
   const cap = CAPACITY[t.capacity] ?? CAPACITY.open
   /* The tint behind the banner and the ink on it are the same decision, so
@@ -57,35 +66,61 @@ export default function TeacherHome() {
         greeting={greeting()}
       />
 
-      {/* ---- Intent banner: the product's centre of gravity ---- */}
+      {/* ---- Intent banner: the product's centre of gravity ----
+          Laid out as the 21st Statistics Card: the state, then the one figure
+          that matters set large, a small pill for what changed, and two rows
+          for what is waiting. The seats figure used to sit behind the block
+          as a faint watermark; it is the number a teacher manages, so it is
+          now readable rather than decorative. */}
       <div className={`intent ${bannerClass}`} style={{ marginTop: 18 }}>
-        {isOn && (
-          <span className="intent__num" aria-hidden="true">
-            {t.seatsLeft}
-          </span>
-        )}
-        <div style={{ position: 'relative' }}>
+        <div className="intent__top">
           <span className="intent__label">
             <span className={`dot${t.capacity === 'open' ? ' dot--pulse' : ''}`} />
             Your status
           </span>
-          <h2 className="intent__title">{cap.label}</h2>
-          <p className="intent__sub">
-            {t.subjects.join(', ')} · {teachesRange(t)}
-            <br />
-            {localityName(t.locality)} · {t.slots.map(slotShort).join(', ')} · {inr(t.fee)}/month
-          </p>
-          <div className="intent__foot">
-            <span className="sm strong">
-              {isOn
-                ? `${seatsLine(t.seatsLeft)} open`
-                : 'Hidden from new requests'}
+          <Button size="sm" variant="quiet" onClick={() => setEditing(true)}>
+            <IcSliders size={16} />
+            Change
+          </Button>
+        </div>
+        <h2 className="intent__title">{cap.label}</h2>
+        <p className="intent__sub">
+          {t.subjects.join(', ')} · {teachesRange(t)}
+          <br />
+          {localityName(t.locality)} · {t.slots.map(slotShort).join(', ')} · {inr(t.fee)}/month
+        </p>
+
+        {isOn ? (
+          <>
+            <p className="intent__figure">
+              <span className="intent__n num">{seatsLabel(t.seatsLeft)}</span>
+              <span className="intent__unit">{t.seatsLeft === 1 ? 'seat' : 'seats'} open</span>
+              {fresh > 0 && (
+                <span className="intent__trend">
+                  {fresh} new {fresh === 1 ? 'family' : 'families'} this week
+                </span>
+              )}
+            </p>
+          </>
+        ) : (
+          <p className="intent__off">Hidden from new requests</p>
+        )}
+
+        <div className="intent__rows">
+          <Link to="/t/requests" className="intent__row">
+            <span>Waiting for your reply</span>
+            <span className="intent__rowv num">
+              {incoming.length}
+              <IcArrow size={16} />
             </span>
-            <Button size="sm" variant="quiet" onClick={() => setEditing(true)}>
-              <IcSliders size={16} />
-              Change
-            </Button>
-          </div>
+          </Link>
+          <Link to="/t/messages" className="intent__row">
+            <span>Connections</span>
+            <span className="intent__rowv num">
+              {live.length}
+              <IcArrow size={16} />
+            </span>
+          </Link>
         </div>
       </div>
 

@@ -5,9 +5,8 @@ import { useApp } from '../store/AppContext'
 import { TEACHERS } from '../data/seed'
 import { TeacherCard, RequestCard } from '../components/Cards'
 import { Avatar, Button, Sheet, SectionHead, Switch } from '../components/UI'
-import { BannerDoodle, Logo } from '../components/Brand'
 import { IcArrow, IcSliders } from '../components/Icons'
-import { budgetUpTo, dayLabel, formatLabel, formatsOf, greeting, inr, localityName, scoreTeacherForRequirement, slotShort, teacherById } from '../lib/utils'
+import { budgetUpTo, dayLabel, formatLabel, formatsOf, greeting, isNoBudgetLimit, localityName, scoreTeacherForRequirement, slotShort, teacherById } from '../lib/utils'
 
 export default function FamilyHome() {
   const { state, dispatch, toast } = useApp()
@@ -29,6 +28,7 @@ export default function FamilyHome() {
     (r) => r.from === 'me-family' && (r.status === 'pending' || r.status === 'clarify')
   )
   const live = state.threads.filter((th) => th.withId)
+  const inBudget = matches.filter(({ t }) => t.fee <= f.budgetMax).length
 
   return (
     <div className="page" style={{ paddingTop: 'calc(var(--safe-t) + 20px)' }}>
@@ -39,49 +39,81 @@ export default function FamilyHome() {
         greeting={greeting()}
       />
 
-      {/* ---- Intent banner ---- */}
+      {/* ---- Intent banner ----
+          The 21st Statistics Card layout, as on the teacher side. The figure
+          is how many teachers fit; the pill says how many of those are inside
+          the budget, because that is the filter a parent most often has to
+          revisit, and it is better learned here than from an empty search.
+          The count lives here now, so the list below is titled by what it
+          is rather than repeating the number. */}
       <div
         className={`intent ${f.looking ? 'intent--indigo' : 'intent--off'}`}
         style={{ marginTop: 18 }}
       >
-        {f.looking && matches.length > 0 && (
-          <span className="intent__num" aria-hidden="true">
-            {matches.length}
-          </span>
-        )}
-        <div style={{ position: 'relative' }}>
+        <div className="intent__top">
           <span className="intent__label">
             <span className={`dot${f.looking ? ' dot--pulse' : ''}`} />
             {f.looking ? 'Looking for a Teacher' : 'Search paused'}
           </span>
-          <h2 className="intent__title">
-            {f.subjects.join(' & ')}
-            <br />
-            {f.classLevel}
-          </h2>
-          <p className="intent__sub">
-            {f.board} · {localityName(f.locality)} · {f.slots.map(slotShort).join(', ')}
-            <br />
-            {budgetUpTo(f.budgetMax)}/month ·{' '}
-            {formatLabel(formatsOf(f))}
-          </p>
-          <div className="intent__foot">
-            <span className="sm strong">
-              {f.looking ? 'Teachers nearby can see this' : 'Hidden from teachers'}
-            </span>
-            <Button size="sm" variant="quiet" onClick={() => setEditing(true)}>
-              <IcSliders size={16} />
-              Change
-            </Button>
-          </div>
+          <Button size="sm" variant="quiet" onClick={() => setEditing(true)}>
+            <IcSliders size={16} />
+            Change
+          </Button>
         </div>
+        <h2 className="intent__title">
+          {f.subjects.join(' & ')}
+          <br />
+          {f.classLevel}
+        </h2>
+        <p className="intent__sub">
+          {f.board} · {localityName(f.locality)} · {f.slots.map(slotShort).join(', ')}
+          <br />
+          {budgetUpTo(f.budgetMax)}/month ·{' '}
+          {formatLabel(formatsOf(f))}
+        </p>
+
+        {f.looking ? (
+          <>
+            <p className="intent__figure">
+              <span className="intent__n num">{matches.length}</span>
+              <span className="intent__unit">
+                {matches.length === 1 ? 'teacher near you' : 'teachers near you'}
+              </span>
+              {matches.length > 0 && !isNoBudgetLimit(f.budgetMax) && (
+                <span className="intent__trend">
+                  {inBudget === matches.length ? 'All' : inBudget} within your budget
+                </span>
+              )}
+            </p>
+          </>
+        ) : (
+          <p className="intent__off">Hidden from teachers</p>
+        )}
+
+        <div className="intent__rows">
+          <Link to="/f/requests" className="intent__row">
+            <span>Waiting on a reply</span>
+            <span className="intent__rowv num">
+              {pending.length}
+              <IcArrow size={16} />
+            </span>
+          </Link>
+          <Link to="/f/messages" className="intent__row">
+            <span>Connections</span>
+            <span className="intent__rowv num">
+              {live.length}
+              <IcArrow size={16} />
+            </span>
+          </Link>
+        </div>
+        {f.looking && <p className="intent__note">Teachers nearby can see this.</p>}
       </div>
 
       {/* ---- Matched teachers ---- */}
       <SectionHead
         title={
           matches.length
-            ? `${matches.length} ${matches.length === 1 ? 'teacher' : 'teachers'} near you`
+            ? 'Top matches'
             : 'No matches today'
         }
         action={

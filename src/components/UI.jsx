@@ -425,17 +425,35 @@ export function SearchBar({ value, onChange, placeholder, onFilters, activeCount
 /* What the search decided you meant, shown back to you and removable. A search
    that silently reinterprets the question is the opaque matchmaker this product
    exists to avoid; this is the same idea as the fit reasons on a card. */
-export function Understood({ chips, onRemove }) {
-  if (!chips.length) return null
+/* V4: the same idea now covers the filters sheet too. Anything narrowing the
+   list is shown above it as a chip with its own ✕ (the 21st Chip), so a
+   parent can see why there are only three teachers and undo one reason
+   without opening the sheet to find it. Typed words and sheet filters look
+   the same because to the person reading the list they are the same thing. */
+export function RemoveChip({ label, onRemove }) {
   return (
-    <div className="u-scroll-x chiprow understood">
-      <span className="understood__lead">Searching for</span>
-      {chips.map((c) => (
-        <button key={c.k} className="fchip fchip--on" onClick={() => onRemove(c.k)}>
-          {c.label}
-          <IcX size={12} />
-        </button>
+    <button type="button" className="xchip" onClick={onRemove} aria-label={`Remove ${label}`}>
+      <span>{label}</span>
+      <span className="xchip__x" aria-hidden="true">
+        <IcX size={12} />
+      </span>
+    </button>
+  )
+}
+
+export function Applied({ items, onClear }) {
+  if (!items.length) return null
+  return (
+    <div className="u-scroll-x chiprow applied" role="group" aria-label="Filters in use">
+      <span className="applied__lead">Showing</span>
+      {items.map((it) => (
+        <RemoveChip key={it.k} label={it.label} onRemove={it.onRemove} />
       ))}
+      {items.length > 1 && onClear && (
+        <button type="button" className="applied__clear" onClick={onClear}>
+          Clear all
+        </button>
+      )}
     </div>
   )
 }
@@ -527,31 +545,58 @@ export function SubjectPicker({ value = [], onChange, custom = {}, onCustomChang
   )
 }
 
-/* ---------------- Sheet ---------------- */
+/* ---------------- Sheet ----------------
+   Pull it down to close it. That is the first thing people try, because
+   every sheet on their phone works that way, and until V4 nothing happened.
+
+   The motion spec (curve, durations, the scrim following the sheet) comes
+   from the 21st Drawer. Its drag physics live in a library this project does
+   not use, so the gesture below is our own:
+
+   - Pull down from the handle or the title: always drags.
+   - Pull down inside the content: drags only once that content is scrolled
+     to the top, otherwise it scrolls, exactly like a native sheet.
+   - Sideways, or on a slider, a text field, a map or the time wheels: never
+     drags. Those gestures already mean something.
+   - Let go past a third of the sheet, or flick it: it closes. Otherwise it
+     settles back.
+
+   There is no half-height stop. Every sheet in Bargad ends in the button it
+   exists for, and a sheet parked halfway down hides exactly that button. */
+const SHEET_OUT_MS = 250
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .leaflet-container, .wheels, [data-nodrag]'
+
 export function Sheet({ open, onClose, title, subtitle, children, footer }) {
   const ref = useRef(null)
+  const scrimRef = useRef(null)
   /* A sheet used to unmount the instant it closed: it had an entrance and no
      exit, so it vanished mid-air. Keeping it mounted for the length of its own
-     animation is what makes closing feel like the reverse of opening. */
+     exit is what makes closing feel like the reverse of opening. */
   const [mounted, setMounted] = useState(open)
-  const [closing, setClosing] = useState(false)
+  const [phase, setPhase] = useState(open ? 'entering' : 'closing')
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
 
   useEffect(() => {
     if (open) {
       setMounted(true)
-      setClosing(false)
-      return
+      setPhase('entering')
+      /* Two frames: the first paints the sheet below the screen, the second
+         lets it travel up. One frame is not always enough for the browser to
+         have a starting position to transition from. */
+      let b = 0
+      const a = requestAnimationFrame(() => {
+        b = requestAnimationFrame(() => setPhase('open'))
+      })
+      return () => {
+        cancelAnimationFrame(a)
+        cancelAnimationFrame(b)
+      }
     }
     if (!mounted) return
-    setClosing(true)
+    setPhase('closing')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const t = setTimeout(
-      () => {
-        setMounted(false)
-        setClosing(false)
-      },
-      reduced ? 0 : 320
-    )
+    const t = setTimeout(() => setMounted(false), reduced ? 0 : SHEET_OUT_MS)
     return () => clearTimeout(t)
   }, [open])
 
@@ -576,6 +621,127 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }) {
     ref.current?.focus({ preventScroll: true })
   }, [open])
 
+  /* ---- Drag to dismiss ---- */
+  useEffect(() => {
+    if (!mounted) return
+    const el = ref.current
+    if (!el) return
+    let g = null
+
+    // Is any scroller between the finger and the sheet already scrolled? Then
+    // a downward pull belongs to that scroller, not to the sheet.
+    const scrolledAbove = (target) => {
+      for (let n = target; n && n !== el; n = n.parentElement) {
+        if (n.scrollTop > 0 && n.scrollHeight > n.clientHeight + 1) return true
+      }
+      return false
+    }
+    const place = (y) => {
+      el.style.transform = `translate3d(0, ${y}px, 0)`
+      const p = clampNum(y / el.offsetHeight, 0, 1)
+      if (scrimRef.current) scrimRef.current.style.opacity = String(1 - p)
+    }
+    const begin = (x, y, target, handle) => {
+      if (!handle && target.closest(NO_DRAG)) return
+      g = { x0: x, y0: y, handle, on: false, dead: !handle && scrolledAbove(target), dy: 0, trail: [] }
+    }
+    const follow = (x, y, e) => {
+      if (!g || g.dead) return
+      const dx = x - g.x0
+      const dy = y - g.y0
+      if (!g.on) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          g.dead = true
+          return
+        }
+        if (dy > 8) {
+          g.on = true
+          g.y0 = y
+          el.dataset.dragging = ''
+          if (scrimRef.current) scrimRef.current.style.transition = 'none'
+        } else if (dy < -8) {
+          // An upward pull scrolls the content; the sheet is already as high
+          // as it goes.
+          g.dead = true
+          return
+        } else return
+      }
+      if (e.cancelable) e.preventDefault()
+      const d = y - g.y0
+      // Down follows the finger one to one. Up gives a little and resists,
+      // so the sheet feels attached rather than stuck.
+      g.dy = d < 0 ? -Math.pow(-d, 0.6) : d
+      place(g.dy)
+      const now = performance.now()
+      g.trail.push({ y, t: now })
+      while (g.trail.length > 2 && now - g.trail[0].t > 100) g.trail.shift()
+    }
+    const end = () => {
+      if (!g) return
+      const was = g
+      g = null
+      if (!was.on) return
+      delete el.dataset.dragging
+      const a = was.trail[0]
+      const b = was.trail[was.trail.length - 1]
+      const v = a && b && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0 // px per ms
+      const dismiss = was.dy > el.offsetHeight * 0.33 || (v > 0.45 && was.dy > 24)
+      if (scrimRef.current) scrimRef.current.style.transition = ''
+      if (dismiss) {
+        // Leave the inline styles where they are headed: the closing state
+        // wants the same place, and clearing them first would make the
+        // scrim flash back up before it fades.
+        el.style.transition = `transform var(--dur-sheet-out) var(--ease-sheet)`
+        el.style.transform = 'translate3d(0, 105%, 0)'
+        if (scrimRef.current) scrimRef.current.style.opacity = '0'
+        closeRef.current()
+      } else {
+        el.style.transform = ''
+        if (scrimRef.current) scrimRef.current.style.opacity = ''
+      }
+    }
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return
+      const p = e.touches[0]
+      begin(p.clientX, p.clientY, e.target, !!e.target.closest('.sheet__grab, .sheet__head'))
+    }
+    const onTouchMove = (e) => {
+      const p = e.touches[0]
+      if (p) follow(p.clientX, p.clientY, e)
+    }
+    // A mouse can only pull the handle and the title: dragging inside the
+    // content with a mouse is how you select text.
+    const onPointerDown = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      if (!e.target.closest('.sheet__grab, .sheet__head') || e.target.closest('button')) return
+      begin(e.clientX, e.clientY, e.target, true)
+      const mv = (ev) => follow(ev.clientX, ev.clientY, ev)
+      const up = () => {
+        window.removeEventListener('pointermove', mv)
+        window.removeEventListener('pointerup', up)
+        end()
+      }
+      window.addEventListener('pointermove', mv)
+      window.addEventListener('pointerup', up)
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    // Not passive: once the sheet has the gesture, the page under it must
+    // not scroll or bounce as well.
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', end)
+    el.addEventListener('touchcancel', end)
+    el.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+      el.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [mounted])
+
   if (!mounted) return null
 
   /* The sheet and its scrim are absolutely positioned against the shell, and
@@ -591,16 +757,17 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }) {
   const host = document.querySelector('.shell') ?? document.body
   return createPortal(
     <>
-      <div className={`scrim${closing ? ' scrim--out' : ''}`} onClick={onClose} />
+      <div className="scrim" data-state={phase} ref={scrimRef} onClick={onClose} />
       <div
-        className={`sheet${closing ? ' sheet--out' : ''}`}
+        className="sheet"
+        data-state={phase}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
         ref={ref}
       >
-        <span className="sheet__grab" />
+        <span className="sheet__grab" aria-hidden="true" />
         <div className="sheet__head">
           <div className="u-grow">
             <h2 className="h2">{title}</h2>
@@ -622,6 +789,8 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }) {
   )
 }
 
+const clampNum = (v, a, b) => (v < a ? a : v > b ? b : v)
+
 /* ---------------- The action a detail screen is for ----------------
    Portalled onto the shell for the same reason the sheet is: anything
    positioned against the shell must not live inside the thing that scrolls,
@@ -634,20 +803,66 @@ export function ActionBar({ children, note }) {
   const [host, setHost] = useState(null)
   useEffect(() => setHost(document.querySelector('.shell')), [])
   if (!host) return null
+  /* Two layers: the panel carries the shape, the outer layer carries the
+     shadow. Where corners are drawn with a clip, a shadow on the panel itself
+     would be clipped away, and on a white page this panel has no other edge. */
   return createPortal(
     <div className="actionbar">
-      {children}
-      {note && <span className="xs actionbar__note">{note}</span>}
+      <div className="actionbar__panel">
+        {children}
+        {note && <span className="xs actionbar__note">{note}</span>}
+      </div>
     </div>,
     host
   )
 }
 
 /* ---------------- Empty state ---------------- */
-export function Empty({ title, body, action, doodle = 'globe' }) {
+/* The 21st Empty State with Marquee. Behind the message, faint outlines of
+   the thing that will appear here drift slowly upward: teacher cards on a
+   search, requirement cards for a teacher, chats in Messages. It shows what
+   this space is for, which a doodle of a globe did not.
+
+   The outlines move rather than shimmer in place, because a shimmer is the
+   sign for "loading" and this is not loading: there is nothing here yet. The
+   title says so in words, and reduced motion holds them still. */
+const GHOST_WIDTHS = [
+  [72, 46],
+  [58, 38],
+  [80, 52],
+]
+
+function Ghost({ kind, i }) {
+  const [a, b] = GHOST_WIDTHS[i % GHOST_WIDTHS.length]
+  return (
+    <div className="ghost">
+      {kind !== 'requirement' && <span className="ghost__av" />}
+      <span className="ghost__lines">
+        <span className="ghost__line" style={{ width: `${a}%` }} />
+        <span className="ghost__line" style={{ width: `${b}%` }} />
+        {kind === 'requirement' && (
+          <span className="ghost__pills">
+            <span className="ghost__pill" />
+            <span className="ghost__pill" />
+          </span>
+        )}
+      </span>
+      {kind === 'person' && <span className="ghost__pill" />}
+      {kind === 'chat' && <span className="ghost__dot" />}
+    </div>
+  )
+}
+
+export function Empty({ title, body, action, ghost = 'person' }) {
   return (
     <div className="empty">
-      <Doodle name={doodle} size={96} weight={1.4} className="empty__art" style={{ color: 'var(--ink-4)' }} />
+      <div className="empty__ghosts" aria-hidden="true">
+        <div className="empty__track">
+          {[0, 1, 2, 0, 1, 2].map((n, i) => (
+            <Ghost key={i} kind={ghost} i={n} />
+          ))}
+        </div>
+      </div>
       <h3 className="h3">{title}</h3>
       {body && (
         <p className="body" style={{ maxWidth: 290 }}>

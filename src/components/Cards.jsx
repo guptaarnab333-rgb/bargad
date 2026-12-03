@@ -1,23 +1,26 @@
 import { Link } from 'react-router-dom'
-import { Avatar, Chip, Stars } from './UI'
-import { IcClock, IcPeople, IcPin, IcShield } from './Icons'
+import { Avatar, Chip } from './UI'
+import { IcClock, IcPeople, IcPin, IcShield, IcStar } from './Icons'
 import { CAPACITY } from '../data/seed'
-import { budgetUpTo, distLabel, formatLabel, formatsOf, inr, localityName, modesLine, seatsLine, slotShort, STATUS_META, teachesRange } from '../lib/utils'
+import { budgetUpTo, formatLabel, formatsOf, inr, localityName, modesLine, seatsLine, slotShort, STATUS_META, teachesRange } from '../lib/utils'
 
 /* Capacity is shown wherever a teacher appears. It answers
-   "why am I contacting someone who cannot take my child?" */
+   'why am I contacting someone who cannot take my child?' */
+export function capacityLabel(capacity, seatsLeft) {
+  const c = CAPACITY[capacity] ?? CAPACITY.open
+  return capacity === 'open' && seatsLeft
+    ? `Open to Teach · ${seatsLine(seatsLeft)}`
+    : capacity === 'limited'
+      ? `Limited · ${seatsLine(seatsLeft ?? 1)} left`
+      : c.label
+}
+
 export function CapacityChip({ capacity, seatsLeft, onTint = false }) {
   const c = CAPACITY[capacity] ?? CAPACITY.open
-  const label =
-    capacity === 'open' && seatsLeft
-      ? `Open to Teach · ${seatsLine(seatsLeft)}`
-      : capacity === 'limited'
-        ? `Limited · ${seatsLine(seatsLeft ?? 1)} left`
-        : c.label
   return (
     <Chip tone={c.tone || undefined} onTint={!c.tone && onTint}>
       <span className={`dot${capacity === 'open' ? ' dot--pulse' : ''}`} />
-      {label}
+      {capacityLabel(capacity, seatsLeft)}
     </Chip>
   )
 }
@@ -26,57 +29,73 @@ export function VerifiedChip({ verified = [] }) {
   if (!verified.length) return null
   const hasQual = verified.includes('qualification')
   return (
-    <Chip tone="indigo" title="Prototype verification state">
+    <Chip tone='indigo' title='Prototype verification state'>
       <IcShield size={13} />
       {hasQual ? 'ID + documents seen' : 'ID checked'}
     </Chip>
   )
 }
 
+/* The three numbers a parent compares, in the same place on every card, so
+   scanning a list is reading down a column rather than hunting each card.
+   Value first on screen, label first for a screen reader. (The stats row of
+   the 21st Profile Card.) */
+// A tenth of a kilometre matters across town, not across the state.
+export const kmShort = (km) =>
+  km == null ? '' : km < 1 ? '< 1 km' : `${km >= 10 ? Math.round(km) : km} km`
+
+export function TeacherStats({ teacher: t, km, lg = false }) {
+  const items = [
+    { k: 'Per month', v: inr(t.fee) },
+    t.rating
+      ? { k: `${t.reviewCount} ${t.reviewCount === 1 ? 'review' : 'reviews'}`, v: <><IcStar size={lg ? 15 : 13} />{t.rating}</> }
+      : { k: 'No reviews yet', v: 'New' },
+    km != null ? { k: 'Away', v: kmShort(km) } : { k: 'Teaching', v: `${t.experience} yrs` },
+  ]
+  return (
+    <dl className={`statrow${lg ? ' statrow--lg' : ''}`}>
+      {items.map(({ k, v }) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd className='num'>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /* ---------------- Teacher card ---------------- */
 export function TeacherCard({ teacher: t, to, reasons = [], km, compact = false }) {
   return (
-    <Link to={to} className="card">
-      <div className="u-row" style={{ gap: 14, alignItems: 'flex-start' }}>
+    <Link to={to} className='card tcard'>
+      <div className='u-row' style={{ gap: 14, alignItems: 'center' }}>
         <Avatar name={t.name} photo={t.photo} size={compact ? 44 : 56} />
-        <div className="u-grow">
-          <div className="u-spread" style={{ gap: 10, alignItems: 'flex-start' }}>
-            <div className="tcard__name u-grow">{t.name}</div>
-            <div className="tcard__price">
-              {inr(t.fee)}
-              <span>per month</span>
-            </div>
-          </div>
-          <div className="tcard__meta">
+        <div className='u-grow' style={{ minWidth: 0 }}>
+          <div className='tcard__name'>{t.name}</div>
+          <div className='tcard__meta'>
             {t.subjects.join(', ')} · {teachesRange(t)}
           </div>
-          <div className="tcard__meta u-row" style={{ gap: 5, marginTop: 3 }}>
+          <div className='tcard__meta u-row' style={{ gap: 5, marginTop: 3 }}>
             <IcPin size={13} />
-            <span className="u-truncate">
-              {localityName(t.locality)}
-              {km != null && ` · ${distLabel(km)}`}
-            </span>
+            <span className='u-truncate'>{localityName(t.locality)}</span>
           </div>
         </div>
       </div>
 
-      {reasons.length > 0 && (
-        <div className="u-wrap" style={{ marginTop: 14 }}>
-          {reasons.map((r) => (
-            <Chip key={r} tone="quiet">
+      <TeacherStats teacher={t} km={km} />
+
+      {/* On the grey card a chip is white, or it has no edge at all. */}
+      <div className='u-wrap tcard__chips'>
+        <CapacityChip capacity={t.capacity} seatsLeft={t.seatsLeft} />
+        {/* The distance is already in the stats row; repeating it as a
+            reason put the same fact on the card twice. */}
+        {reasons
+          .filter((r) => km == null || !/ km away$/.test(r))
+          .map((r) => (
+            <Chip key={r} onTint>
               {r}
             </Chip>
           ))}
-        </div>
-      )}
-
-      <div className="tcard__foot">
-        <CapacityChip capacity={t.capacity} seatsLeft={t.seatsLeft} />
-        <span className="xs u-row" style={{ gap: 5 }}>
-          <Stars value={t.rating} size={12} />
-          <span className="num strong">{t.rating}</span>
-          <span>({t.reviewCount})</span>
-        </span>
       </div>
     </Link>
   )

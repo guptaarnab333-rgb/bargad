@@ -6,8 +6,8 @@
 
 Everything in this product comes down to one declaration: a teacher is open to teach, or a family
 is looking for a teacher. So that declaration gets the only saturated colour on the screen, at
-full strength, as a block you cannot miss, with the number that matters set huge and faint behind
-it. Everything else goes quiet and grey around it.
+full strength, as a block you cannot miss, with the number that matters set large on it: seats
+open for a teacher, teachers near you for a family. Everything else goes quiet and grey around it.
 
 Three rules follow, and they decide most arguments:
 
@@ -68,8 +68,10 @@ Ink ramp: `--ink` → `--ink-2` (#3D4150) → `--ink-3` (#5B6070) → `--ink-4` 
 the binding case: it has to clear 4.5:1 on white and on `--sunk`. Placeholders use it. `--ink-4` is
 decoration only and never carries text.
 
-The nav bar is dark in both themes (`--nav-bg`), because it is the one piece of chrome always on
-screen and it should read as the app's frame rather than as another card.
+The tab bar is frosted glass (`--glass-*`), light in light mode and dark in dark mode, the way
+iOS 26 draws it. The selected tab takes the deeper indigo (`--tab-on`), which holds 4.9:1 or
+better even when the indigo home block scrolls under the glass. (The earlier Meniscus bar, kept
+as an option, is dark in both themes on `--nav-bg`.)
 
 ## Light and dark
 
@@ -161,26 +163,91 @@ why is what stranded people in the first place.
 
 ## Shape
 
-Three shapes, borrowed from the reference and used consistently:
+Three shapes, used consistently:
 
-- **Block**: radius 20–28px. Cards, sheets, tinted panels.
-- **Pill**: radius 999px. Buttons, chips, filter controls.
+- **Block**: a continuous corner (superellipse, n = 4, the curve Apple uses), never a quarter
+  circle. Cards, fields, sheets, tinted panels.
+- **Pill**: fully rounded ends. Buttons, chips, filter controls.
 - **Arch**: `999px 999px 20px 20px`. Photo avatars and a few brand moments. This is the signature.
+
+A block's radius is never a fixed number. It is a share of the element's own shorter side,
+measured live by `src/lib/squircle.js`, kept inside a band for its kind:
+
+| Kind | Share of the shorter side | Band | Examples |
+|---|---|---|---|
+| Small controls | 13.5% | 12–16px | Icon tiles, the sponsored art tile, the time-wheel band |
+| Cards | 11% | 24–28px | Teacher and requirement cards, the sponsored card, the action bar |
+| Medium surfaces | 11% | 14–28px | Inputs, rows, stat and fact cells, notices, chat bubbles |
+| Tab bar | 11% | 20–24px | The floating bar |
+| Large containers | 9% | 24–36px | Sheets, the home block, the profile card |
+| Pills | 50% | | Buttons, chips, options, the search field, toasts |
+
+The bands exist because a bare percentage scales linearly and fails at both ends. It gave a
+36px option a 4px corner, and a superellipse already looks tighter than a circle of the same
+radius, so small things read as sharp rectangles beside the pills. It also gave two cards of
+different heights in one list visibly different corners. Within its band, each corner still
+follows the element's size.
+
+**Concentric corners.** When an element sits inside the corner of another, its corner is the outer
+radius minus the gap between them, so the two curves run parallel. The last row of the home
+block is the clearest case: its bottom corners are the block's radius minus the block's padding.
+
+Where the browser supports `corner-shape` (Chrome) the curve is drawn natively. Elsewhere,
+Safari included, the script writes the same curve as a `clip-path`; focus rings on those
+elements are drawn just inside the edge, and the floating action bar takes its shadow from a
+wrapper so the clip cannot remove it. Pills keep round ends, because a superellipse at 50%
+squares them off.
 
 ## Components
 
-- **No borders anywhere.** Not on cards, inputs, chips, the tab bar or the top bar. A white block on
-  a cream ground is already separated. Focus rings are the sole exception (accessibility).
+- **No borders anywhere.** Not on cards, inputs, chips, the tab bar or the top bar. Separation is
+  fill: on the white page an object is `--sunk`; on a `--sunk` card it is lifted (`--on-tint`).
+  Nothing is white on white, because a phone has no hover to reveal an edge. Focus rings are the
+  sole exception (accessibility), and on a coloured block the ring takes that block's own ink.
 - **Buttons**: solid pill, no icon token, no arrow. Label is verb + object.
 - **Cards**: one level only. Never a card inside a card; nested content uses a tinted block.
 - **Avatars**: photograph in an arch or circle, with an initials-on-tint fallback if the image fails.
 - **States**: every interactive element has default / hover / focus / active / disabled.
+
+### Version 4 parts
+
+Six parts were chosen from 21st.dev examples. Two were ported from their code (Meniscus, Drawer);
+four were rebuilt from their previews. All six are painted in Signal's tokens, not theirs.
+
+- **Tab bar (iOS 26 glass).** A frosted capsule with the current tab held in a smaller capsule
+  4px inside it, so the two curves are concentric. Tapping a tab lifts the selection into a
+  glass lens that slides on a spring (a few pixels of overshoot, settled in about half a second)
+  and stretches along its travel; pressing and dragging scrubs the lens across the tabs. On a
+  screen no tab owns, the selection is hidden. `GlassTabBar.jsx`; switch in `App.jsx`.
+- **Tab bar (Meniscus), kept as an option.** The bar's top edge dips under a bead that marks the
+  current tab; the icon rises into the bead. Drawn as a capsule or with continuous corners
+  (`SHAPE` in `TabBar.jsx`).
+- **Sheet (Drawer).** Pull down from the handle or the title to close; pull down inside the
+  content only once it is scrolled to the top. Sliders, text fields, the map and the time wheels
+  never start a drag. No half-height stop: every sheet ends in the button it exists for.
+- **Stats row (Profile Card).** Three lifted cells, value over label: fee, rating, distance on a
+  search card; fee, rating, experience on a teacher's page. Same position on every card, so a list
+  is compared by reading down a column.
+- **Profile card (Profile Card, full).** A band in the teacher's capacity colour, the face over
+  its edge, facts centred. The band is that screen's one saturated block.
+- **Home block (Statistics Card).** State, then the figure that matters, a pill for what changed,
+  and two tappable rows for what is waiting. Rows lift white on green and orange, and go deeper on
+  indigo, so their text keeps its contrast.
+- **Applied filters (Chip).** Anything narrowing a list, typed or set in the sheet, shows above it
+  with its own ✕.
+- **Empty state (Empty State with Marquee).** Faint outlines of what will appear here drift upward
+  behind the message. They move rather than shimmer, because a shimmer means loading.
 
 ## Motion
 
 150–250ms, ease-out. Motion communicates state change only: sheets rising, toasts, switch throws,
 capacity changes. **No page-load choreography, no staggered list entrances.** Everything respects
 `prefers-reduced-motion`.
+
+Two things the hand moves get their own motion. A sheet opens over 500ms and closes in 250ms on
+`--ease-sheet` (almost all the travel at the start, then a slow settle), and while a finger is on
+it, it follows the finger exactly. The tab bar's bead runs on a critically damped spring: it
+arrives without overshoot or wobble. With reduced motion, both arrive instantly.
 
 ## Imagery
 
@@ -197,11 +264,14 @@ inlined so they inherit `currentColor`. Five are in use, each assigned a fixed m
 
 | Doodle | Where | Why |
 |---|---|---|
-| Open book | Teacher intent banner, sponsored slot | Teaching |
-| Globe | Family intent banner, no-teachers-found | Looking around you |
-| Paper plane | No messages, no requests | A request in flight |
-| Beaker | No requirements found | A subject |
-| Pencil | Welcome composition | Writing |
+| Open book | Sponsored slot, teacher onboarding | Teaching |
+| Globe | Family onboarding, sign-in | Looking around you |
+| Paper plane | Welcome composition, sign-in | A request in flight |
+| Beaker | Welcome composition | A subject |
+| Pencil | Sponsored slot, welcome composition | Writing |
+
+Inside the app's own screens they have stepped back: the home blocks carry a figure instead (V3),
+and the empty states show outlines of what will appear (V4).
 
 The exports are used verbatim apart from three mechanical fixes: `stroke="black"` becomes
 `currentColor`, `preserveAspectRatio="none"` is removed so nothing stretches, and width/height

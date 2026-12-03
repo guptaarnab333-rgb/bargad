@@ -2,8 +2,8 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useApp } from '../store/AppContext'
 import { AGE_BANDS, BOARDS, BUDGET_CAP, CATEGORIES, CLASSES, LOCALITIES, TEACHERS } from '../data/seed'
 import { TeacherCard } from '../components/Cards'
-import { Button, Chip, Empty, OptionGroup, Promo, SearchBar, Segmented, Sheet, TopBar, Understood } from '../components/UI'
-import { budgetLabel, filterTeachers, inr, localityName, modesFor, parseSearch, scoreTeacherForRequirement, subjectCategory } from '../lib/utils'
+import { Applied, Button, Chip, Empty, OptionGroup, Promo, SearchBar, Segmented, Sheet, TopBar } from '../components/UI'
+import { ageBandLabel, budgetLabel, filterTeachers, inr, localityName, modeLabel, modesFor, parseSearch, scoreTeacherForRequirement, subjectCategory } from '../lib/utils'
 
 const SORTS = [
   { id: 'fit', label: 'Best fit' },
@@ -82,6 +82,42 @@ export default function FamilyDiscover() {
   const activeCount =
     Object.entries(adv).filter(([k, v]) => (k === 'openOnly' ? v === false : !!v)).length
 
+  const resetFilters = () => {
+    setAdv({
+      classLevel: null,
+      board: null,
+      mode: null,
+      locality: null,
+      maxFee: null,
+      openOnly: true,
+      ageBand: null,
+    })
+    setQ('')
+    setDropped([])
+  }
+
+  /* Everything narrowing the list, each with its own way out. The typed
+     words come first because they are the most recent decision. */
+  const unset = (k, v = null) => setAdv((s) => ({ ...s, [k]: v }))
+  const applied = [
+    ...chips.map((c) => ({
+      k: `q-${c.k}`,
+      label: c.label,
+      onRemove: () => setDropped((d) => [...d, c.k]),
+    })),
+    adv.classLevel && { k: 'classLevel', label: adv.classLevel, onRemove: () => unset('classLevel') },
+    adv.ageBand && { k: 'ageBand', label: ageBandLabel(adv.ageBand), onRemove: () => unset('ageBand') },
+    adv.board && { k: 'board', label: adv.board, onRemove: () => unset('board') },
+    adv.mode && { k: 'mode', label: modeLabel(adv.mode, 'family'), onRemove: () => unset('mode') },
+    adv.locality && { k: 'locality', label: localityName(adv.locality), onRemove: () => unset('locality') },
+    adv.maxFee && { k: 'maxFee', label: `Up to ${inr(adv.maxFee)}`, onRemove: () => unset('maxFee') },
+    adv.openOnly === false && {
+      k: 'openOnly',
+      label: 'Including full',
+      onRemove: () => unset('openOnly', true),
+    },
+  ].filter(Boolean)
+
   return (
     <>
       <TopBar title="Find Teachers" />
@@ -99,7 +135,7 @@ export default function FamilyDiscover() {
       <div className="catrow">
         <Segmented items={CATEGORIES} value={category} onChange={switchCategory} />
       </div>
-      <Understood chips={chips} onRemove={(k) => setDropped((d) => [...d, k])} />
+      <Applied items={applied} onClear={resetFilters} />
       <div className="u-scroll-x chiprow">
         {SORTS.map((s) => (
           <button
@@ -152,25 +188,11 @@ export default function FamilyDiscover() {
           </div>
         ) : (
           <Empty
-            doodle="globe"
+            ghost="person"
             title="No matches"
             body="Budget and area narrow it the most. Try widening one of them."
             action={
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  setAdv({
-                    classLevel: null,
-                    board: null,
-                    mode: null,
-                    locality: null,
-                    maxFee: null,
-                    openOnly: true,
-                  })
-                  setQ('')
-                  setDropped([])
-                }}
-              >
+              <Button variant="quiet" onClick={resetFilters}>
                 Clear filters
               </Button>
             }
@@ -185,21 +207,7 @@ export default function FamilyDiscover() {
         subtitle="Teachers with no room are hidden by default."
         footer={
           <>
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setAdv({
-                  classLevel: null,
-                  board: null,
-                  mode: null,
-                  locality: null,
-                  maxFee: null,
-                  openOnly: true,
-                })
-                setQ('')
-                setDropped([])
-              }}
-            >
+            <Button variant="quiet" onClick={resetFilters}>
               Clear
             </Button>
             <Button block onClick={() => setOpen(false)}>

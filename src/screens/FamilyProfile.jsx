@@ -216,10 +216,10 @@ export default function FamilyProfile() {
         <button className="card" style={{ width: '100%' }} onClick={() => nav('/t')}>
           <div className="u-row" style={{ gap: 12 }}>
             <span
+              className="icontile"
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 12,
                 background: 'var(--green-t)',
                 color: 'var(--green-ink)',
                 display: 'grid',
@@ -248,10 +248,10 @@ export default function FamilyProfile() {
         >
           <div className="u-row" style={{ gap: 12 }}>
             <span
+              className="icontile"
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 12,
                 background: 'var(--orange-t)',
                 color: 'var(--orange-ink)',
                 display: 'grid',

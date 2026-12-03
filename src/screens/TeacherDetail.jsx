@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../store/AppContext'
 import { REVIEWS, SLOTS } from '../data/seed'
-import { ActionBar, Avatar, Button, Chip, KV, Sheet, Stars, TopBar, Field, OptionGroup } from '../components/UI'
-import { CapacityChip, VerifiedChip } from '../components/Cards'
+import { ActionBar, Avatar, Button, KV, Sheet, Stars, TopBar, Field, OptionGroup } from '../components/UI'
+import { TeacherStats, VerifiedChip, capacityLabel } from '../components/Cards'
 import { IcCheck, IcInfo, IcLock, IcPin, IcShield } from '../components/Icons'
 import { avgScore, budgetLabel, distanceFrom, distLabel, formatLabel, inr, localityName, modeLabel, modesFor, slotLabel, teacherById, teachesRange } from '../lib/utils'
 
@@ -57,54 +57,41 @@ export default function TeacherDetail() {
       <TopBar title="" back />
 
       <div className="page page--hasaction" style={{ paddingTop: 4 }}>
-        {/* ---- Identity ---- */}
-        <div className="u-row" style={{ gap: 16, alignItems: 'flex-start' }}>
-          <Avatar name={t.name} photo={t.photo} size={96} />
-          <div className="u-grow" style={{ paddingTop: 4 }}>
-            <h2 className="h1">{t.name}</h2>
-            <p className="sm" style={{ marginTop: 4 }}>
+        {/* ---- Identity ----
+            The 21st Profile Card at full size. Its band carries the one thing
+            a parent needs before anything else, whether this teacher can take
+            a student, in that state's own colour. That makes it the screen's
+            single saturated block. The fee, rating and experience sit in the
+            same three-number row as on the search card, so what a parent
+            compared in the list is exactly what they find here. */}
+        <section className={`pcard pcard--${t.capacity}`} aria-label={t.name}>
+          <div className="pcard__band">
+            <span className="intent__label">
+              <span className={`dot${t.capacity === 'open' ? ' dot--pulse' : ''}`} />
+              {capacityLabel(t.capacity, t.seatsLeft)}
+            </span>
+          </div>
+          <div className="pcard__body">
+            <Avatar name={t.name} photo={t.photo} size={96} className="pcard__avatar" />
+            <h2 className="h1 pcard__name">{t.name}</h2>
+            <p className="sm">
               {t.subjects.join(', ')} · {teachesRange(t)}
             </p>
-            <p className="sm u-row" style={{ gap: 5, marginTop: 5 }}>
+            <p className="sm pcard__where">
               <IcPin size={13} />
               {localityName(t.locality)} · {distLabel(km)}
             </p>
-          </div>
-        </div>
-
-        <div className="u-wrap" style={{ marginTop: 16 }}>
-          <CapacityChip capacity={t.capacity} seatsLeft={t.seatsLeft} />
-          <VerifiedChip verified={t.verified} />
-          {t.rating && (
-            <Chip>
-              <Stars value={t.rating} size={12} />
-              <span className="num">{t.rating}</span> · {t.reviewCount} reviews
-            </Chip>
-          )}
-        </div>
-
-        {/* ---- Fee, stated openly ---- */}
-        <div
-          className="card card--sunk"
-          style={{ marginTop: 18 }}
-        >
-          <div className="u-spread">
-            <div>
-              <p className="eyebrow">
-                Monthly fee
-              </p>
-              <p
-                className="h1"
-                style={{ fontSize: '1.9rem', marginTop: 4 }}
-              >
-                {inr(t.fee)}
-              </p>
-            </div>
-            <p className="sm" style={{ maxWidth: '16ch', textAlign: 'right' }}>
-              Set by {t.name.split(' ')[0]}. Discuss it in chat.
+            {t.verified.length > 0 && (
+              <div className="pcard__chips">
+                <VerifiedChip verified={t.verified} />
+              </div>
+            )}
+            <TeacherStats teacher={t} lg />
+            <p className="xs pcard__note">
+              Fee set by {t.name.split(' ')[0]}. Discuss it in chat.
             </p>
           </div>
-        </div>
+        </section>
 
         {t.intro && (
           <p className="body" style={{ marginTop: 22, color: 'var(--ink)' }}>
@@ -146,6 +133,7 @@ export default function TeacherDetail() {
             ].map(([label, done]) => (
               <li key={label} className="u-row" style={{ gap: 10 }}>
                 <span
+                  aria-hidden="true"
                   style={{
                     width: 20,
                     height: 20,
@@ -153,8 +141,8 @@ export default function TeacherDetail() {
                     display: 'grid',
                     placeItems: 'center',
                     flex: 'none',
-                    background: done ? 'var(--green-t)' : 'var(--sunk)',
-                    color: done ? 'var(--green-ink)' : 'var(--ink-4)',
+                    background: done ? 'var(--green-t)' : 'var(--on-tint)',
+                    color: done ? 'var(--green-ink)' : 'var(--ink-3)',
                   }}
                 >
                   {done ? <IcCheck size={12} /> : <span style={{ fontSize: 13 }}>–</span>}
@@ -179,37 +167,41 @@ export default function TeacherDetail() {
             <p className="sm" style={{ marginBottom: 14 }}>
               Written only after tuition ends.
             </p>
-            {avg && (
-              <div className="card card--sunk" style={{ marginBottom: 8 }}>
-                <div className="u-row">
-                  {[
-                    ['Teaching', avg.teaching],
-                    ['Knowledge', avg.knowledge],
-                    ['Punctuality', avg.punctuality],
-                    ['Communication', avg.communication],
-                  ].map(([l, v]) => (
-                    <div key={l} className="stat">
-                      <div className="stat__n num">{v}</div>
-                      <div className="stat__l">{l}</div>
-                    </div>
-                  ))}
+            {/* A list like every other list in the app, so the reviews get
+                the same 12px between them instead of touching. */}
+            <div className="cardlist">
+              {avg && (
+                <div className="card card--sunk">
+                  <div className="u-row">
+                    {[
+                      ['Teaching', avg.teaching],
+                      ['Knowledge', avg.knowledge],
+                      ['Punctuality', avg.punctuality],
+                      ['Communication', avg.communication],
+                    ].map(([l, v]) => (
+                      <div key={l} className="stat">
+                        <div className="stat__n num">{v}</div>
+                        <div className="stat__l">{l}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-            {reviews.map((r) => (
-              <div key={r.by} className="review">
-                <div className="u-spread">
-                  <span className="strong">{r.by}</span>
-                  <Stars value={r.scores.teaching} size={12} />
+              )}
+              {reviews.map((r) => (
+                <div key={r.by} className="review">
+                  <div className="u-spread">
+                    <span className="strong">{r.by}</span>
+                    <Stars value={r.scores.teaching} size={12} />
+                  </div>
+                  <p className="xs" style={{ marginTop: 2 }}>
+                    {r.months} months of tuition · ended {r.when}
+                  </p>
+                  <p className="body" style={{ marginTop: 8 }}>
+                    {r.text}
+                  </p>
                 </div>
-                <p className="xs" style={{ marginTop: 2 }}>
-                  {r.months} months of tuition · ended {r.when}
-                </p>
-                <p className="body" style={{ marginTop: 8 }}>
-                  {r.text}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </>
         )}
 

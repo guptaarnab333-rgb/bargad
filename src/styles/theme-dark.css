@@ -53,6 +53,21 @@
   --nav-on-bg: #f2f3f7;
   --nav-on-ink: #0b0d12;
 
+  /* Dark glass: a smoky frost lighter than the ground, with the selection
+     sunk darker into it (as the reference does), and a faint rim. */
+  --glass-bg: rgba(34, 38, 48, 0.7);
+  --glass-rim: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --glass-pill: rgba(0, 0, 0, 0.34);
+  --glass-lens: rgba(255, 255, 255, 0.12);
+  --glass-lens-rim: rgba(255, 255, 255, 0.4);
+  --glass-lens-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 22px rgba(0, 0, 0, 0.55);
+  --tab-ink: var(--ink-2);
+  /* The tint lifted for a dark ground: the brand indigo is too dark to read
+     as a 10px label on dark glass. */
+  --tab-on: var(--indigo-ink);
+
   /* ---------- The states, unchanged ----------
      A signal that fades in the dark is not a signal. */
   --green: #00c06a;
@@ -98,6 +113,7 @@
   --e-2: 0 1px 2px rgba(0, 0, 0, 0.5);
   --e-3: 0 12px 32px rgba(0, 0, 0, 0.62);
   --e-4: 0 -8px 34px rgba(0, 0, 0, 0.6);
+  --e-bead: 0 6px 16px -4px rgba(0, 0, 0, 0.7);
   --scrim: rgba(3, 4, 7, 0.7);
 }
 

@@ -134,10 +134,10 @@ export function RespondSheet({ open, onClose, who, onResolve }) {
           <button className="card" onClick={() => setMode('clarify')}>
             <div className="u-row" style={{ gap: 12 }}>
               <span
+                className="icontile"
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: 12,
                   background: 'var(--indigo-t)',
                   color: 'var(--indigo-ink)',
                   display: 'grid',
@@ -158,10 +158,10 @@ export function RespondSheet({ open, onClose, who, onResolve }) {
           <button className="card" onClick={() => setMode('declined')}>
             <div className="u-row" style={{ gap: 12 }}>
               <span
+                className="icontile"
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: 12,
                   background: 'var(--blush)',
                   color: 'var(--blush-ink)',
                   display: 'grid',

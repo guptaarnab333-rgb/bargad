@@ -64,7 +64,7 @@ export default function TeacherRequests() {
 
         {list.length === 0 ? (
           <Empty
-            doodle="plane"
+            ghost="person"
             title={tab === 'in' ? 'No requests yet' : 'No offers yet'}
             body={
               tab === 'in'

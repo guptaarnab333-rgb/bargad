@@ -48,7 +48,7 @@
 
 .shell__scroll--tabbed {
   /* Clears the bar wherever the bar now sits. */
-  padding-bottom: calc(82px + var(--tabbar-gap));
+  padding-bottom: calc(var(--tabbar-h) + var(--tabbar-reach) + var(--s-3) + var(--tabbar-gap));
 }
 
 .shell__scroll {
@@ -337,6 +337,27 @@
   color: var(--ink-3);
 }
 
+/* CONTINUOUS CORNERS
+   Rounded surfaces use a superellipse corner (n = 4), with the radius set
+   from each element's own shorter side by src/lib/squircle.js: controls
+   13.5%, surfaces 11%, containers 9%, and an inner corner is the outer
+   radius minus the gap. Where the browser can draw it, corner-shape does;
+   elsewhere the script writes the same curve as a clip-path. */
+[data-sq='native'] {
+  corner-shape: squircle;
+}
+/* A clip-path cuts anything painted outside the box, focus rings included,
+   so on a clipped element the ring is drawn just inside its edge instead. */
+[data-sq='clip']:focus-visible {
+  outline-offset: -3px;
+}
+.input[data-sq='clip']:focus,
+.textarea[data-sq='clip']:focus,
+.select[data-sq='clip']:focus,
+.otp__box[data-sq='clip']:focus {
+  box-shadow: inset 0 0 0 3px var(--indigo);
+}
+
 /* SURFACE LEVELS
    The page ground is white. An object that has to read as its own thing on it
    takes --sunk; an object sitting on a --sunk card takes white. Nothing is
@@ -603,12 +624,138 @@ a.card:active {
   font-weight: 600;
   color: var(--ink-3);
 }
-.tcard__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
+.tcard__chips {
+  margin-top: var(--s-3);
+}
+
+/* The 21st Profile Card's stats row. Three cells lifted off the grey card,
+   value on top and label under it. The DOM keeps label then value, so a
+   screen reader hears "Per month, ₹3,500" and not the reverse. */
+.statrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   margin-top: var(--s-4);
+}
+.statrow > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border-radius: var(--r-md);
+  background: var(--on-tint);
+  text-align: center;
+}
+.statrow dt {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.statrow dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--t-body);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.statrow dd svg {
+  color: var(--orange);
+  flex: none;
+}
+.statrow--lg > div {
+  padding: 14px 10px 12px;
+}
+.statrow--lg dd {
+  font-size: var(--t-h2);
+}
+.statrow--lg dt {
+  font-size: var(--t-sm);
+}
+/* The smallest phones (320px wide): the cells give up their side padding
+   before any label gives up a letter. */
+@media (max-width: 359px) {
+  .statrow > div {
+    padding-inline: 4px;
+  }
+  .statrow dd {
+    font-size: var(--t-sm);
+  }
+  .statrow dt {
+    white-space: normal;
+  }
+}
+
+/* ---- Full profile card (teacher page) ----
+   A band in the teacher's own capacity colour, the face set over its edge,
+   then the facts centred under it. */
+.pcard {
+  border-radius: var(--r-2xl);
+  background: var(--sunk);
+  overflow: hidden;
+}
+.pcard__band {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: 100px;
+  padding: var(--s-4) var(--s-5);
+  background: var(--green);
+  color: var(--on-green);
+}
+.pcard--limited .pcard__band {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+.pcard--full .pcard__band,
+.pcard--paused .pcard__band {
+  background: var(--blush);
+  color: var(--on-blush);
+}
+.pcard__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 var(--s-5) var(--s-5);
+}
+/* The ring is the card's own grey, so the face sits in the card rather than
+   on top of the band. */
+.pcard__avatar {
+  margin-top: -48px;
+  box-shadow: 0 0 0 5px var(--sunk);
+}
+.pcard__name {
+  margin-top: var(--s-3);
+  text-wrap: balance;
+}
+.pcard__body > .sm {
+  margin-top: 4px;
+}
+.pcard__where {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pcard__chips {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--s-3);
+}
+.pcard .statrow {
+  align-self: stretch;
+}
+.pcard__note {
+  margin-top: var(--s-3);
 }
 
 /* Requirement block: indigo is the family side */
@@ -734,42 +881,122 @@ a.card:active {
   margin-top: var(--s-2);
   font-weight: 500;
 }
-.intent__foot {
+/* V4: the block is laid out as the 21st Statistics Card. The state and its
+   one control share the top line; the figure that matters is set large in
+   the foreground; a pill says what changed; two rows say what is waiting.
+   Everything on the block borrows the block's own ink, so it reads on
+   green, indigo, orange and the quiet grey alike. */
+.intent__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  margin-top: var(--s-5);
+  min-height: 44px;
+  margin: -6px -6px 0 0;
 }
-.intent__foot > .sm {
-  min-width: 0;
-  line-height: 1.35;
-  color: inherit;
-  opacity: 0.88;
-}
-/* The one control that sits on a saturated block. It borrows the block's
-   own ink rather than the page's, so it reads on green and on indigo. */
-.intent__foot .btn {
+/* The one control that sits on a saturated block. */
+.intent__top .btn {
   flex: none;
   --btn-bg: var(--on-tint-hi);
   --btn-fg: var(--on-tint-hi-ink);
 }
-/* Banyan motif: branching, never a literal tree */
-/* The figure that matters on this screen, set huge and faint behind the
-   statement: seats left for a teacher, teachers nearby for a family. It
-   replaced a decorative doodle, which said nothing. */
-.intent__num {
-  position: absolute;
-  right: 10px;
-  bottom: -26px;
-  font-size: 118px;
+.intent__figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2) 10px;
+  margin-top: var(--s-5);
+}
+.intent__n {
+  font-size: 3.5rem;
   font-weight: 700;
-  letter-spacing: -0.07em;
-  line-height: 1;
-  color: inherit;
-  opacity: 0.17;
-  pointer-events: none;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
   font-variant-numeric: tabular-nums;
+}
+.intent__unit {
+  font-size: var(--t-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* What changed. Lifted off the block the same way its button is. */
+.intent__trend {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--on-tint-hi);
+  color: var(--on-tint-hi-ink);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+.intent__off {
+  margin-top: var(--s-5);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.intent__rows {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-4);
+}
+/* Each block names the panel colour that reads on it. A white lift works on
+   green and orange, whose ink is dark; on indigo, whose ink is white, a lift
+   would wash the white text out, so the panel goes deeper instead. */
+.intent--green,
+.intent--orange {
+  --intent-row: rgba(255, 255, 255, 0.24);
+}
+.intent--indigo {
+  --intent-row: rgba(13, 15, 20, 0.2);
+}
+.intent--off {
+  --intent-row: var(--on-tint);
+}
+.intent--green :focus-visible {
+  outline-color: var(--on-green);
+}
+.intent--indigo :focus-visible {
+  outline-color: var(--on-indigo);
+}
+.intent--orange :focus-visible {
+  outline-color: var(--on-orange);
+}
+.tabbar :focus-visible {
+  outline-color: var(--nav-on-bg);
+  outline-offset: -2px;
+}
+.intent__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--r-md);
+  background: var(--intent-row);
+  color: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  transition: transform var(--dur-1) var(--ease);
+}
+.intent__row:active {
+  transform: scale(0.985);
+}
+.intent__rowv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+.intent__rowv svg {
+  opacity: 0.7;
+}
+.intent__note {
+  margin-top: var(--s-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
 }
 
 /* ---------------- Switch ---------------- */
@@ -845,7 +1072,7 @@ a.card:active {
   padding: 1px 6px;
   border-radius: var(--r-pill);
   background: var(--orange);
-  color: var(--ink);
+  color: var(--on-orange);
 }
 
 /* ---------------- Forms ---------------- */
@@ -934,7 +1161,9 @@ a.card:active {
 .opt--wide {
   flex: 1 1 46%;
   text-align: left;
-  border-radius: var(--r-md);
+  /* A pill like every other option and button. As a rounded rectangle it
+     read as a different kind of control from the chips beside it. */
+  border-radius: var(--r-pill);
 }
 
 /* Range */
@@ -991,68 +1220,123 @@ a.card:active {
   letter-spacing: -0.025em;
 }
 
-/* ---------------- Bottom navigation ---------------- */
-/* A bar that floats over the board rather than sitting on its edge. Opaque,
-   not glass: the board has grain and a translucent bar would smear it. */
-/* Floats over the board, but spans it. A centred pill left a strip of page
-   showing down each side, and cards scrolling through those strips read as
-   clutter rather than as depth. Equal margins instead: the gap is now a
-   margin, which is a decision, rather than a void. */
+/* ---------------- Bottom navigation: Meniscus ---------------- */
+/* The bar is a shape, not a box: an SVG path whose top edge dips under the
+   bead that marks where you are. Everything about the dip is computed in
+   TabBar.jsx; this only paints it. Flat nav ink, no rim, no gradient. */
 .tabbar {
   position: absolute;
   left: var(--s-4);
   right: var(--s-4);
   bottom: var(--tabbar-gap);
   z-index: var(--z-nav);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
-  padding: 6px;
+  height: var(--tabbar-h);
+  display: flex;
+  /* The end tabs need room for a full dip before the corner starts. With
+     a proportional corner (11% of the bar's height) that room is small, so
+     the tabs keep most of the width. */
+  padding-inline: clamp(20px, 6.5%, 36px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --mn-bead: 44px;
+  --mn-rise: 23px;
+}
+/* As a capsule the dip can cut into the round ends, so the tabs no longer
+   have to stand back from them: they spread to nearly the full width. */
+.tabbar[data-shape='capsule'] {
+  padding-inline: 12px;
+}
+.tabbar__ground {
+  position: absolute;
+  inset: 46% 7% 6% 7%;
   border-radius: var(--r-pill);
   background: var(--nav-bg);
   box-shadow: var(--e-3);
-}
-/* The lit marker wraps the whole tab, name included, so the thing being
-   marked is the place you are in rather than its icon. It is one element that
-   slides, so it sits behind the tabs and they carry no background of their
-   own. Duration comes from the token, which means reduced-motion already
-   flattens it to an instant move. */
-.tabbar__marker {
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  border-radius: var(--r-pill);
-  background: var(--nav-on-bg);
   pointer-events: none;
-  /* Transform only. The bar is five equal columns, so the marker's width is
-     the same on every tab and the width transition never had anything to
-     animate: it just put a layout pass on the frame. */
-  transition: transform var(--dur-2) var(--ease);
+}
+.tabbar__plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--nav-bg);
+  pointer-events: none;
+}
+/* The bead. White on the dark bar, and the one part of the bar that stands
+   above it, so it carries its own small shadow to read against a white page. */
+.tabbar__bead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--mn-bead);
+  height: var(--mn-bead);
+  margin: calc(var(--mn-bead) / -2) 0 0 calc(var(--mn-bead) / -2);
+  border-radius: 50%;
+  background: var(--nav-on-bg);
+  box-shadow: var(--e-bead);
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity var(--dur-2) var(--ease);
 }
 .tab {
+  --mn-t: 0;
   position: relative;
   z-index: 1;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 7px 0 8px;
-  border-radius: var(--r-pill);
+  justify-content: center;
+  gap: 4px;
+  padding-top: 2px;
+  border-radius: var(--r-md);
   color: var(--nav-ink);
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
-  transition: color var(--dur-1), background var(--dur-1);
-}
-.tab[aria-current='page'] {
-  color: var(--nav-on-ink);
+  -webkit-user-drag: none;
 }
 .tab__icon {
   position: relative;
   display: grid;
   place-items: center;
   height: 24px;
+  color: var(--nav-ink);
+  transform: translateY(calc(var(--mn-t) * var(--mn-rise) * -1));
+  will-change: transform;
+}
+.tab__label {
+  color: var(--nav-ink);
+}
+/* On a 320px phone a tab is about 50px wide, so the names drop half a point
+   and tighten a hair to keep a clear gap between "Requests" and "Messages". */
+@media (max-width: 339px) {
+  .tab {
+    font-size: 9.5px;
+    letter-spacing: -0.01em;
+  }
+}
+/* Without color-mix the current tab still reads, it just changes colour in
+   one step instead of as the bead arrives. */
+.tab[aria-current='page'] .tab__icon {
+  color: var(--nav-on-ink);
+}
+.tab[aria-current='page'] .tab__label {
+  color: var(--nav-on-bg);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .tab .tab__icon,
+  .tab[aria-current='page'] .tab__icon {
+    color: color-mix(in srgb, var(--nav-on-ink) calc(var(--mn-t) * 100%), var(--nav-ink));
+  }
+  .tab .tab__label,
+  .tab[aria-current='page'] .tab__label {
+    color: color-mix(in srgb, var(--nav-on-bg) calc(var(--mn-t) * 100%), var(--nav-ink));
+  }
 }
 .tab__badge {
   position: absolute;
@@ -1063,25 +1347,159 @@ a.card:active {
   padding: 0 5px;
   border-radius: var(--r-pill);
   background: var(--orange);
-  color: var(--ink);
+  color: var(--on-orange);
   font-size: 10px;
   font-weight: 800;
   display: grid;
   place-items: center;
 }
 
+/* ---------------- Bottom navigation: glass (iOS 26) ---------------- */
+/* A frosted capsule over the page with the current tab held in a smaller
+   capsule inside it. The bar's radius is half its height; the selection
+   sits 4px in on every side, so its radius is the bar's minus 4 and the two
+   curves stay parallel, right into the round ends. Motion is in
+   GlassTabBar.jsx. */
+.gbar {
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: var(--tabbar-gap);
+  z-index: var(--z-nav);
+  height: var(--tabbar-h);
+  display: flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gbar__glass {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 0.5px var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--glass-shadow);
+  pointer-events: none;
+}
+/* Where the browser cannot blur what is behind it, the glass goes nearly
+   opaque, so the labels never sit on unfrosted page content. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gbar__glass {
+    background: var(--surface);
+  }
+}
+.gbar__pill {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  border-radius: var(--r-pill);
+  background: var(--glass-pill);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease);
+}
+/* The lifted state: a clear lens with a bright rim and a shadow under it,
+   faded in by how far the selection is lifted. */
+.gbar__lens {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-lens);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-lens-rim),
+    inset 0 1px 1px var(--glass-lens-rim),
+    var(--glass-lens-shadow);
+  opacity: 0;
+}
+.gtab {
+  --g-t: 0;
+  --g-mag: 1;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  color: var(--tab-ink);
+  -webkit-user-drag: none;
+}
+.gtab__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transform: scale(var(--g-mag));
+  will-change: transform;
+}
+.gtab__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 24px;
+}
+.gtab__label {
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* The selected tab takes the app's tint. With color-mix it takes it by
+   degrees as the selection arrives; without, in one step. */
+.gtab[aria-current='page'] {
+  color: var(--tab-on);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .gtab,
+  .gtab[aria-current='page'] {
+    color: color-mix(in srgb, var(--tab-on) calc(var(--g-t) * 100%), var(--tab-ink));
+  }
+}
+.gtab[aria-current='page'] .gtab__label {
+  font-weight: 700;
+}
+.gbar :focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 339px) {
+  .gtab__label {
+    font-size: 9.5px;
+    letter-spacing: -0.01em;
+  }
+}
+
 /* ---------------- Sheet ---------------- */
+/* Open, closed and dragged are three positions of one transform, so they are
+   transitions on it rather than keyframe animations. An animation restarts
+   whenever it is switched back on, which is exactly what happens after a
+   drag: the sheet would replay its whole entrance the moment you let go.
+
+   data-state is "entering" for one frame after mount, then "open", then
+   "closing". While a finger is on the sheet, the drag sets inline styles that
+   take over the transform and the transition is switched off; letting go
+   hands it back to these rules. (Motion spec from the 21st Drawer.) */
 .scrim {
   position: absolute;
   inset: 0;
   z-index: var(--z-scrim);
   background: var(--scrim);
-  animation: fade var(--dur-2) var(--ease-out);
+  opacity: 1;
+  transition: opacity var(--dur-sheet-in) var(--ease-sheet);
 }
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
+.scrim[data-state='entering'] {
+  opacity: 0;
+}
+.scrim[data-state='closing'] {
+  opacity: 0;
+  transition-duration: var(--dur-sheet-out);
 }
 .sheet {
   position: absolute;
@@ -1095,40 +1513,43 @@ a.card:active {
   background: var(--bg);
   border-radius: var(--r-2xl) var(--r-2xl) 0 0;
   box-shadow: var(--e-4);
-  animation: rise var(--dur-3) var(--ease);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur-sheet-in) var(--ease-sheet);
+}
+.sheet[data-state='entering'] {
+  transform: translate3d(0, 105%, 0);
+}
+.sheet[data-state='closing'] {
+  transform: translate3d(0, 105%, 0);
+  transition-duration: var(--dur-sheet-out);
+}
+.sheet[data-dragging] {
+  transition: none;
 }
 .sheet:focus,
 .sheet:focus-visible {
   outline: none;
 }
-.sheet--out {
-  animation: sink var(--dur-3) var(--ease) forwards;
-}
-.scrim--out {
-  animation: unfade var(--dur-2) var(--ease-out) forwards;
-}
-@keyframes sink {
-  to {
-    transform: translateY(100%);
-  }
-}
-@keyframes unfade {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(100%);
-  }
-}
+/* The handle is the part you are invited to pull. Its hit area is the whole
+   strip above the title; the bar itself is just the sign for it. */
 .sheet__grab {
+  display: block;
+  flex: none;
+  padding: var(--s-3) 0 var(--s-1);
+  cursor: grab;
+  touch-action: none;
+}
+.sheet__grab::before {
+  content: '';
+  display: block;
   width: 42px;
   height: 5px;
+  margin: 0 auto;
   border-radius: var(--r-pill);
   background: var(--ink-4);
-  margin: var(--s-3) auto var(--s-1);
-  flex: none;
+}
+.sheet[data-dragging] .sheet__grab {
+  cursor: grabbing;
 }
 .sheet__head {
   display: flex;
@@ -1142,9 +1563,13 @@ a.card:active {
    OUTSIDE its own border box. With no vertical padding the first and last
    controls sat flush against that clip edge and had their rings sliced off
    flat, which read as the sheet cutting its own content. The padding is the
-   room the ring needs, not decoration. */
+   room the ring needs, not decoration.
+
+   overscroll-behavior stops the body from rubber-banding when you pull down
+   at the top of it: that pull belongs to the sheet now. */
 .sheet__body {
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--s-2) var(--s-5);
   scrollbar-width: none;
 }
@@ -1167,7 +1592,7 @@ a.card:active {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--tabbar-gap) + 80px);
+  bottom: calc(var(--tabbar-gap) + var(--tabbar-h) + var(--tabbar-reach) + var(--s-3));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -1218,10 +1643,80 @@ a.card:active {
   align-items: center;
   gap: var(--s-3);
 }
-.empty__art {
-  width: 104px;
-  height: 104px;
-  margin-bottom: var(--s-2);
+/* The 21st Empty State with Marquee: outlines of what will appear here,
+   drifting upward behind a soft fade. Two identical sets of three, moved by
+   exactly one set (half the track plus half a gap) so the loop has no seam. */
+.empty__ghosts {
+  width: 100%;
+  max-width: 300px;
+  height: 172px;
+  overflow: hidden;
+  margin-bottom: var(--s-3);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+.empty__track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: ghostroll 16s linear infinite;
+}
+@keyframes ghostroll {
+  to {
+    transform: translateY(calc(-50% - 4px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty__track {
+    animation: none;
+    transform: translateY(-24px);
+  }
+}
+.ghost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  text-align: left;
+}
+.ghost__av {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--on-tint);
+}
+.ghost__lines {
+  flex: 1;
+  display: grid;
+  gap: 7px;
+}
+.ghost__line {
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--on-tint);
+}
+.ghost__pills {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.ghost__pill {
+  flex: none;
+  width: 44px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--on-tint);
+}
+.ghost__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--on-tint);
 }
 
 /* ---------------- Progress ---------------- */
@@ -1421,12 +1916,16 @@ a.card:active {
   position: absolute;
   left: var(--s-4);
   right: var(--s-4);
-  bottom: calc(var(--tabbar-gap) + 78px);
+  bottom: calc(var(--tabbar-gap) + var(--tabbar-h) + var(--s-3));
   z-index: var(--z-sticky);
+  /* A drop-shadow follows whatever shape the panel is cut to, including a
+     clip-path, which a box-shadow on the panel would not survive. */
+  filter: drop-shadow(var(--e-3));
+}
+.actionbar__panel {
   padding: 10px;
   border-radius: var(--r-xl);
   background: var(--surface);
-  box-shadow: var(--e-3);
 }
 .actionbar__note {
   display: block;
@@ -1436,6 +1935,11 @@ a.card:active {
 /* Room to scroll past the floating action bar. */
 .page--hasaction {
   padding-bottom: calc(var(--s-9) + 86px);
+}
+
+/* Icon tile: the square that leads a settings-style card. */
+.icontile {
+  border-radius: var(--r-sm);
 }
 
 /* ---------------- Notices ---------------- */
@@ -2091,20 +2595,59 @@ a.card:active {
   color: var(--ink-2);
   flex: none;
 }
-/* The interpretation, shown back and removable. */
-.understood {
+/* What is narrowing the list, shown back and removable (the 21st Chip). */
+.applied {
   align-items: center;
 }
-.understood__lead {
+.applied__lead {
   flex: none;
   font-size: var(--t-xs);
   font-weight: 700;
   color: var(--ink-3);
 }
-.fchip--on {
-  gap: 6px;
-  background: var(--indigo-t);
-  color: var(--indigo-ink);
+.xchip {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform var(--dur-1) var(--ease);
+}
+/* 36px to look at, 44px to hit. */
+.xchip::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.xchip:active {
+  transform: scale(0.96);
+}
+.xchip__x {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--on-tint);
+  color: var(--ink-2);
+}
+.applied__clear {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------------- Share contact in a chat ---------------- */

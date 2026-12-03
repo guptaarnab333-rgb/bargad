@@ -264,10 +264,10 @@ export default function TeacherProfile() {
         <button className="card" style={{ width: '100%' }} onClick={() => nav('/f')}>
           <div className="u-row" style={{ gap: 12 }}>
             <span
+              className="icontile"
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 12,
                 background: 'var(--indigo-t)',
                 color: 'var(--indigo-ink)',
                 display: 'grid',
@@ -296,10 +296,10 @@ export default function TeacherProfile() {
         >
           <div className="u-row" style={{ gap: 12 }}>
             <span
+              className="icontile"
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 12,
                 background: 'var(--orange-t)',
                 color: 'var(--orange-ink)',
                 display: 'grid',

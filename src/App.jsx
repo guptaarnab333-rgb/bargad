@@ -3,7 +3,14 @@ import { useEffect } from 'react'
 import { useApp } from './store/AppContext'
 import { useThemeColor } from './lib/useThemeColor'
 import { Toasts } from './components/UI'
-import TabBar from './components/TabBar'
+import MeniscusTabBar from './components/TabBar'
+import GlassTabBar from './components/GlassTabBar'
+
+/* Which tab bar the app uses. Both are kept so they can be compared:
+   'glass'     the iOS 26 tab bar: a frosted capsule with a sliding lens.
+   'meniscus'  the liquid bar from 21st, with the bead the bar dips under. */
+const NAV = 'glass'
+const TabBar = NAV === 'glass' ? GlassTabBar : MeniscusTabBar
 
 import Auth from './screens/Auth'
 import Intro from './screens/Intro'

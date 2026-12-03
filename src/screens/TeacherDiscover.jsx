@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '../store/AppContext'
 import { AGE_BANDS, BOARDS, CATEGORIES, CLASSES, FORMATS, LOCALITIES, REQUIREMENTS } from '../data/seed'
 import { RequirementCard } from '../components/Cards'
-import { Button, Empty, OptionGroup, SearchBar, Segmented, Sheet, TopBar, Understood } from '../components/UI'
-import { filterRequirements, modesFor, parseSearch, postedAgoHours, scoreRequirementForTeacher, subjectCategory } from '../lib/utils'
+import { Applied, Button, Empty, OptionGroup, SearchBar, Segmented, Sheet, TopBar } from '../components/UI'
+import { ageBandLabel, filterRequirements, localityName, modeLabel, modesFor, parseSearch, postedAgoHours, scoreRequirementForTeacher, subjectCategory } from '../lib/utils'
 
 const SORTS = [
   { id: 'fit', label: 'Best fit' },
@@ -87,6 +87,32 @@ export default function TeacherDiscover() {
 
   const activeCount = Object.values(adv).filter(Boolean).length
 
+  const resetFilters = () => {
+    setAdv({ classLevel: null, board: null, mode: null, locality: null, format: null, ageBand: null })
+    setQ('')
+    setDropped([])
+  }
+
+  /* Everything narrowing the list, each with its own way out. */
+  const unset = (k) => setAdv((s) => ({ ...s, [k]: null }))
+  const applied = [
+    ...chips.map((c) => ({
+      k: `q-${c.k}`,
+      label: c.label,
+      onRemove: () => setDropped((d) => [...d, c.k]),
+    })),
+    adv.classLevel && { k: 'classLevel', label: adv.classLevel, onRemove: () => unset('classLevel') },
+    adv.ageBand && { k: 'ageBand', label: ageBandLabel(adv.ageBand), onRemove: () => unset('ageBand') },
+    adv.board && { k: 'board', label: adv.board, onRemove: () => unset('board') },
+    adv.mode && { k: 'mode', label: modeLabel(adv.mode, 'teacher'), onRemove: () => unset('mode') },
+    adv.format && {
+      k: 'format',
+      label: FORMATS.find((x) => x.id === adv.format)?.label ?? adv.format,
+      onRemove: () => unset('format'),
+    },
+    adv.locality && { k: 'locality', label: localityName(adv.locality), onRemove: () => unset('locality') },
+  ].filter(Boolean)
+
   return (
     <>
       <TopBar title="Find Students" />
@@ -101,7 +127,7 @@ export default function TeacherDiscover() {
       <div className="catrow">
         <Segmented items={CATEGORIES} value={category} onChange={switchCategory} />
       </div>
-      <Understood chips={chips} onRemove={(k) => setDropped((d) => [...d, k])} />
+      <Applied items={applied} onClear={resetFilters} />
       <div className="u-scroll-x chiprow">
         {SORTS.map((s) => (
           <button
@@ -123,30 +149,26 @@ export default function TeacherDiscover() {
 
         {results.length ? (
           <div className="cardlist">
+            {/* A card you have already answered used to be faded to half
+                strength, which took every line on it below readable contrast.
+                It says so in words instead, and keeps its place. */}
             {results.map(({ r, reasons, km, done }) => (
-              <div key={r.id} style={done ? { opacity: 0.5 } : undefined}>
-                <RequirementCard
-                  req={r}
-                  km={km}
-                  reasons={done ? ['Already responded'] : sort === 'fit' ? reasons : []}
-                  to={`/t/requirement/${r.id}`}
-                  tone={sort === 'fit' && reasons.length >= 3 ? 'clay' : ''}
-                />
-              </div>
+              <RequirementCard
+                key={r.id}
+                req={r}
+                km={km}
+                reasons={done ? ['Already responded'] : sort === 'fit' ? reasons : []}
+                to={`/t/requirement/${r.id}`}
+              />
             ))}
           </div>
         ) : (
           <Empty
-            doodle="beaker"
+            ghost="requirement"
             title="No matches"
             body="Clearing one filter usually brings some back."
             action={
-              <Button
-                variant="quiet"
-                onClick={() =>
-                  setAdv({ classLevel: null, board: null, mode: null, locality: null, format: null })
-                }
-              >
+              <Button variant="quiet" onClick={resetFilters}>
                 Clear filters
               </Button>
             }
@@ -161,12 +183,7 @@ export default function TeacherDiscover() {
         subtitle="Only what you can genuinely take on."
         footer={
           <>
-            <Button
-              variant="quiet"
-              onClick={() =>
-                setAdv({ classLevel: null, board: null, mode: null, locality: null, format: null })
-              }
-            >
+            <Button variant="quiet" onClick={resetFilters}>
               Clear
             </Button>
             <Button block onClick={() => setOpen(false)}>

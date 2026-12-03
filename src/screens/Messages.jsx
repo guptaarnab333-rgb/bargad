@@ -21,7 +21,7 @@ export default function Messages({ role }) {
 
         {threads.length === 0 ? (
           <Empty
-            doodle="plane"
+            ghost="chat"
             title="No chats yet"
             body="Accepted requests open a chat here."
             action={

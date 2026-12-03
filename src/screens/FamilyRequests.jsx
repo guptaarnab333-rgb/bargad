@@ -43,7 +43,7 @@ export default function FamilyRequests() {
       <div className="page" style={{ paddingTop: 12 }}>
         {list.length === 0 ? (
           <Empty
-            doodle="plane"
+            ghost="person"
             title={tab === 'open' ? 'No requests yet' : 'Nothing closed yet'}
             body={
               tab === 'open'
