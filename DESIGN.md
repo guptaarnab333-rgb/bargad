@@ -27,23 +27,23 @@ any classroom exists.
 
 ## Logo
 
-Two ribbons clasp: each rises from its own side, crosses the other, and finishes on the far side.
-It is a handshake and it is banyan aerial roots braiding, and the two colours are not arbitrary:
-the green ribbon is the teacher side, the indigo is the family side, matching what those colours
-mean everywhere else in the product.
+A tree growing out of a pencil, hand-drawn in green crayon by Arnab. Bargad means banyan: the
+pencil says learning, the tree says the name. The crayon texture, with paper showing through the
+strokes, is part of the drawing and stays.
 
-Drawn in Figma (file `Rx7z6ddx`, page **Bargad Logo**, kept separate from the moodboard) and
-exported verbatim into `src/assets/bargad-mark.svg` and `BargadMark` in `Brand.jsx`. Stroke
-colours are driven by `--mark-a` / `--mark-b` so the mark works on light and dark grounds without
-being redrawn.
+The drawing is kept exactly as supplied in `src/assets/bargad-mark-source.webp`.
+`scripts/make-mark.mjs` lifts it off its white paper into `bargad-mark.webp` (light theme) and
+`bargad-mark-dark.webp`, which is the same drawing with only the graphite tip lightened, because a
+near-black tip disappears on the dark ground. `BargadMark` in `Brand.jsx` shows one or the other
+by theme. Never redraw or recolour the artwork.
 
-Three lockups exist: stacked (mark, wordmark, tagline), horizontal (for the app header), and the
-app icon (white and mint on `--green-deep`). Wordmark is Bricolage Grotesque ExtraBold at −4.5%
-tracking; the tagline "Where learning finds its people." is Plus Jakarta Sans Medium.
+The home-screen icons and the favicon are generated from the same drawing by
+`scripts/generate-icons.mjs`: the mark centred on a white tile, the page colour and the paper it
+was drawn on. Run `make-mark.mjs` first, then `npm run icons`.
 
-The mark was chosen by testing three candidates at 120 / 48 / 24 / 16px. An arch read cleanly but
-generically; a tight knot turned to mush below 48px; the crossing ribbons held their shape at
-16px and were the only one that still said *two sides meeting* at that size.
+The horizontal lockup (mark, then the wordmark in the display face) is the one the app uses, in
+the header, on Welcome and on the intro screens. The previous vector mark is kept in
+`src/assets/bargad-mark.svg` for reference and is no longer used.
 
 ## Color Palette
 

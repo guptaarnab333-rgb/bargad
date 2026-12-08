@@ -1,29 +1,23 @@
 import Doodle from './Doodle'
-import markSvg from '../assets/bargad-mark.svg?raw'
+import markLight from '../assets/bargad-mark.webp'
+import markDark from '../assets/bargad-mark-dark.webp'
 
 /**
- * The Bargad mark: a tree growing out of a pencil.
- * Authored in Figma (file Rx7z6ddx, node 51:1371) and exported verbatim. Do
- * not redraw it here. The only changes made to the export are mechanical and
- * listed at the top of the SVG's history: the frame background and the white
- * card behind the artwork are stripped, the full-bounds clip is dropped, and
- * the graphite tip reads currentColor so it is chalk on the blackboard rather
- * than near-black on near-black.
+ * The Bargad mark: a tree growing out of a pencil, hand-drawn in crayon by
+ * Arnab. The drawing is kept exactly as supplied in
+ * assets/bargad-mark-source.webp; scripts/make-mark.mjs only lifts it off its
+ * white paper. The dark theme gets the same drawing with the graphite tip
+ * lightened, because a near-black tip vanishes on a near-black ground. Do not
+ * redraw or recolour it.
  */
-const MARK = markSvg
-  .replace(/\s(width|height)="[^"]*"/g, '')
-  .replace('<svg ', '<svg class="mark__svg" preserveAspectRatio="xMidYMid meet" ')
-
-const RATIO = 451.53 / 495.89
+const RATIO = 992 / 1234
 
 export function BargadMark({ size = 34, className = '' }) {
   return (
-    <span
-      className={`mark ${className}`}
-      style={{ width: size * RATIO, height: size }}
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: MARK }}
-    />
+    <span className={`mark ${className}`} style={{ width: size * RATIO, height: size }} aria-hidden="true">
+      <img className="mark__img mark__img--light" src={markLight} alt="" draggable="false" />
+      <img className="mark__img mark__img--dark" src={markDark} alt="" draggable="false" />
+    </span>
   )
 }
 

@@ -2338,9 +2338,20 @@ a.card:active {
   display: block;
   flex: none;
 }
-.mark__svg {
+.mark__img {
   width: 100%;
   height: 100%;
+  display: block;
+  object-fit: contain;
+}
+/* One drawing per theme: the dark one only lightens the pencil tip. */
+.mark__img--dark {
+  display: none;
+}
+[data-theme='dark'] .mark__img--light {
+  display: none;
+}
+[data-theme='dark'] .mark__img--dark {
   display: block;
 }
 
